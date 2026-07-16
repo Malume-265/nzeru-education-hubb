@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Portal | NZERU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="portal-body">
+
+  <!-- Header -->
+  <header class="site-header compact">
+    <nav class="navbar">
+      <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.png" alt="NZERU Education Hub logo"></a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="nav-overlay"></div>
+      <div class="nav-menu-wrapper">
+        <button class="close-btn" aria-label="Close menu">&times;</button>
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="about.html">About</a>
+          <div class="dropdown">
+            <button class="dropdown-toggle">Lessons <span class="chevron" aria-hidden="true"></span></button>
+            <div class="dropdown-menu">
+              <a href="professional-development.html">Professional Development</a>
+              <a href="msce-igsce.html">MSCE & IGSCE Lessons</a>
+            </div>
+          </div>
+          <a href="../index.html#contact">Contact us</a>
+        </div>
+        <div class="register-dropdown">
+          <button type="button" class="register-pill" id="headerPortalBtn">Register <span class="chevron" aria-hidden="true"></span></button>
+          <div class="register-menu">
+            <a href="register-professional-development.html">Professional Development</a>
+            <a href="register-msce-igsce.html">MSCE / IGSCE</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LOGIN INTERFACE -->
+    <div id="loginSection" class="portal-login-container" style="display: none;">
+      <div class="portal-login-card">
+        <h2>Sign In to Portal</h2>
+        <p>Enter your credentials to access classes, lessons, and invoices.</p>
+        <div id="loginError" style="color: #ef4444; font-size: 13px; margin-bottom: 16px; display: none; font-weight: 600; text-align: center;"></div>
+        <form id="portalLoginForm">
+          <div class="floating-field" style="margin-bottom: 20px;">
+            <input type="email" id="loginEmail" placeholder=" " required>
+            <label>Email Address</label>
+          </div>
+          <div class="floating-field" style="margin-bottom: 24px;">
+            <input type="password" id="loginPassword" placeholder=" " required>
+            <label>Password</label>
+          </div>
+          <button type="submit" class="btn solid" style="width: 100%; border-radius: 99px; padding: 14px;">Log In →</button>
+        </form>
+        <div style="margin-top: 20px; text-align: center; font-size: 12px; color: #64748b;">
+          <p><strong>Demo Accounts (Local Mode):</strong></p>
+          <p style="margin-top: 4px;">Student: <code>student@nzeru.com</code> / <code>password</code></p>
+          <p>Teacher: <code>teacher@nzeru.com</code> / <code>password</code></p>
+          <p>Admin: <code>admin@nzeru.com</code> / <code>password</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTAL CONTAINER -->
+    <div id="dashboardSection" class="dashboard-container" style="display: none;">
+      
+      <!-- SIDEBAR -->
+      <aside class="dashboard-sidebar">
+        <div class="dashboard-user-info">
+          <h3 id="sidebarUserName">User Name</h3>
+          <span id="sidebarUserRole">Role</span>
+        </div>
+        <nav class="dashboard-nav" id="sidebarNav">
+          <!-- Populated dynamically based on user role -->
+        </nav>
+        <button id="portalLogoutBtn" class="dashboard-nav-item" style="margin-top: auto; border: 1px solid rgba(255,255,255,0.15); text-align: center; justify-content: center;">
+          Log Out
+        </button>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="dashboard-main">
+        
+        <!-- Welcome Header -->
+        <div class="dashboard-header">
+          <div>
+            <h1 id="mainGreeting">Welcome back!</h1>
+            <p style="color: #64748b; font-size: 14px;" id="mainSubtitle">Here is what is happening today.</p>
+          </div>
+        </div>
+
+        <div id="tabContentArea">
+          <!-- Dynamic tabs loaded here -->
+        </div>
+
+      </main>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer footer-purple">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.png" alt="NZERU Education Hub logo"></a>
+        <p>Trusted online education for learners and professionals across Malawi, with expert instructors, flexible schedules, and responsive support.</p>
+        <div class="footer-contact-line"><span>Head office:</span> Blantyre, Malawi</div>
+        <div class="footer-contact-line"><span>Email:</span> <a href="mailto:nzerueducationhub@gmail.com">nzerueducationhub@gmail.com</a></div>
+      </div>
+      <div>
+        <h3>Quick links</h3>
+        <a href="../index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="register.html">Register</a>
+      </div>
+      <div>
+        <h3>Programs</h3>
+        <a href="professional-development.html">Professional Development</a>
+        <a href="msce-igsce.html">MSCE & IGSCE Lessons</a>
+      </div>
+      <div>
+        <h3>Portal Link</h3>
+        <a href="dashboard.html" style="font-size: 12px; opacity: 0.6; display: block; margin-top: 10px;">Staff Portal (Discreet)</a>
+        <p class="footer-note" style="margin-top: 20px;">Copyright 2026 NZERU Education Hub</p>
+      </div>
+    </div>
+    <div class="container footer-admin-row">
+      <a class="footer-admin-link" href="dashboard.html">Admin Login</a>
+    </div>
+  </footer>
+
+  <!-- Simulation Control Panel -->
+  <div id="simPanel" class="sim-controller-widget">
+    <div class="sim-controller-header">
+      <span>Simulation Controller</span>
+      <span style="color: #16a34a; font-weight: 800;">LOCAL</span>
+    </div>
+    <div class="sim-controller-body">
+      <button class="sim-btn" data-role="logged-out">Logged Out State</button>
+      <button class="sim-btn" data-role="student">Simulate Student</button>
+      <button class="sim-btn" data-role="teacher">Simulate Teacher</button>
+      <button class="sim-btn" data-role="administrator">Simulate Admin</button>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/assistant.js"></script>
+  <script src="../js/portal.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginSection = document.getElementById('loginSection');
+      const dashboardSection = document.getElementById('dashboardSection');
+      const loginForm = document.getElementById('portalLoginForm');
+      const loginError = document.getElementById('loginError');
+
+      let currentRole = null;
+      let cachedData = null;
+
+      // Render navigation and active tab views
+      function initPortal() {
+        const user = NzeruAPI.getCurrentUser();
+        
+        // Update simulation panel buttons
+        document.querySelectorAll('.sim-btn').forEach(btn => {
+          const btnRole = btn.dataset.role;
+          if ((!user && btnRole === 'logged-out') || (user && user.role === btnRole)) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+
+        const updateHeaderPortalLabel = (label) => {
+          const btn = document.getElementById('headerPortalBtn');
+          if (!btn) return;
+          btn.innerHTML = `${label} <span class="chevron" aria-hidden="true"></span>`;
+        };
+
+        if (!user) {
+          loginSection.style.display = 'flex';
+          dashboardSection.style.display = 'none';
+          updateHeaderPortalLabel('Register');
+          return;
+        }
+
+        loginSection.style.display = 'none';
+        dashboardSection.style.display = 'grid';
+        
+        // Update header navbar
+        updateHeaderPortalLabel('Dashboard');
+
+        // Update sidebar
+        document.getElementById('sidebarUserName').textContent = user.name;
+        document.getElementById('sidebarUserRole').textContent = user.role.replace('_', ' ');
+
+        document.getElementById('mainGreeting').textContent = `Welcome back, ${user.name.split(' ')[0]}!`;
+        document.getElementById('mainSubtitle').textContent = `Nzeru Education Hub ${user.role.replace('_', ' ')} workspace.`;
+
+        // Fetch user data
+        NzeruAPI.getDashboardData().then(data => {
+          cachedData = data;
+          currentRole = user.role;
+          renderSidebarNav(user.role);
+          loadTab(getDefaultTab(user.role));
+        });
+      }
+
+      // Sidebar Tab layout builders
+      function renderSidebarNav(role) {
+        const nav = document.getElementById('sidebarNav');
+        nav.innerHTML = '';
+
+        let items = [];
+        if (role === 'student') {
+          items = [
+            { id: 'classes', label: 'My Classes' },
+            { id: 'lessons', label: 'My Lessons' },
+            { id: 'downloads', label: 'Downloads' },
+            { id: 'invoices', label: 'Invoices' },
+            { id: 'profile', label: 'My Profile' }
+          ];
+        } else if (role === 'teacher') {
+          items = [
+            { id: 'classes', label: 'Assigned Classes' },
+            { id: 'students', label: 'My Students' },
+            { id: 'lessons-mgr', label: 'Lessons Linker' },
+            { id: 'resources', label: 'Add Resources' },
+            { id: 'profile', label: 'My Profile' }
+          ];
+        } else if (role === 'administrator' || role === 'admissions_officer') {
+          items = [
+            { id: 'applications', label: 'Applications' },
+            { id: 'invoices-admin', label: 'Invoices' },
+            { id: 'students-admin', label: 'Students' },
+            { id: 'teachers-admin', label: 'Teachers' },
+            { id: 'classes-admin', label: 'Classes' },
+            { id: 'lessons-admin', label: 'Lessons' },
+            { id: 'settings', label: 'Settings' }
+          ];
+        }
+
+        items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'dashboard-nav-item';
+          btn.dataset.tab = item.id;
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.dashboard-nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadTab(item.id);
+          });
+          nav.appendChild(btn);
+        });
+      }
+
+      function getDefaultTab(role) {
+        if (role === 'administrator' || role === 'admissions_officer') return 'applications';
+        return 'classes';
+      }
+
+      // Render tab views dynamically
+      function loadTab(tabId) {
+        const area = document.getElementById('tabContentArea');
+        // Activate sidebar item
+        document.querySelectorAll('.dashboard-nav-item').forEach(btn => {
+          if (btn.dataset.tab === tabId) btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+
+        let html = '';
+
+        if (tabId === 'classes') {
+          // Renders classes
+          const classes = cachedData.classes || [];
+          html += `
+            <div class="dashboard-grid-cards">
+              ${classes.map(c => `
+                <div class="dashboard-card">
+                  <h3>${c.name}</h3>
+                  <p><strong>Code:</strong> ${c.id.toUpperCase()}</p>
+                  <p><strong>Teacher:</strong> ${c.teacher}</p>
+                  <p style="margin-top: 10px; font-size: 13px; color: #7c3aed; font-weight: 600;">Active Class Portal Connected</p>
+                </div>
+              `).join('')}
+              ${classes.length === 0 ? '<div class="dashboard-card"><p>No classes assigned yet.</p></div>' : ''}
+            </div>
+          `;
+        } 
+        
+        else if (tabId === 'lessons') {
+          // Student lessons with YouTube / Vimeo links
+          const lessons = cachedData.lessons || [];
+          html += `
+            <div class="dashboard-grid-cards">
+              ${lessons.map(les => {
+                const videoId = les.videoUrl.includes('youtube.com') || les.videoUrl.includes('youtu.be') ? 'YouTube' : 'Vimeo';
+                return `
+                  <div class="dashboard-card">
+                    <h3>${les.title}</h3>
+                    <p style="margin-bottom: 12px; font-size: 13px; color:#64748b;">Class Code: ${les.classId.toUpperCase()}</p>
+                    <div style="background: #1e1b2e; padding: 14px; border-radius: 8px; text-align: center; margin-bottom: 14px;">
+                      <a href="${les.videoUrl}" target="_blank" style="color: #a855f7; font-weight: 700; font-size: 14px;">
+                        🎥 Play Video Lesson (${videoId})
+                      </a>
+                    </div>
+                    <div style="border-top: 1px solid #f1f0f5; padding-top: 10px;">
+                      <span style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px;">Notes & Resources:</span>
+                      ${les.resources.map(res => `
+                        <a href="${res.url}" class="btn secondary" style="display:inline-flex; align-items:center; font-size:11px; padding: 4px 8px; margin-right: 6px; margin-bottom: 6px;">
+                          📄 ${res.title}
+                        </a>
+                      `).join('')}
+                      ${les.resources.length === 0 ? '<small style="color: #94a3b8;">No download resource uploaded.</small>' : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+              ${lessons.length === 0 ? '<div class="dashboard-card"><p>No lessons uploaded yet.</p></div>' : ''}
+            </div>
+          `;
+        } 
+        
+        else if (tabId === 'downloads') {
+          // Quick downloads
+          const lessons = cachedData.lessons || [];
+          const allResources = [];
+          lessons.forEach(l => l.resources.forEach(r => allResources.push({ ...r, lessonTitle: l.title })));
+          
+          html += `
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Resource Name</th>
+                    <th>Source Lesson</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${allResources.map(res => `
+                    <tr>
+                      <td><strong>${res.title}</strong></td>
+                      <td>${res.lessonTitle}</td>
+                      <td><a href="${res.url}" class="btn solid" style="padding: 6px 12px; font-size: 12px;">Download Note</a></td>
+                    </tr>
+                  `).join('')}
+                  ${allResources.length === 0 ? '<tr><td colspan="3" style="text-align:center;">No downloadable materials.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } 
+        
+        else if (tabId === 'invoices') {
+          // Student Invoices
+          const invoices = cachedData.invoices || [];
+          html += `
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Invoice No</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${invoices.map(inv => `
+                    <tr>
+                      <td><code>${inv.applicationNo}</code></td>
+                      <td>${inv.date}</td>
+                      <td><strong>MWK ${Number(inv.amount).toLocaleString()}</strong></td>
+                      <td><span class="stat-badge badge-${inv.status.toLowerCase()}">${inv.status}</span></td>
+                      <td>
+                        ${inv.receiptUrl ? `<a href="${inv.receiptUrl}" class="btn secondary" style="padding: 4px 8px; font-size: 11px;">View Receipt</a>` : `<span style="font-size:11px; color:#94a3b8;">No receipt uploaded</span>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                  ${invoices.length === 0 ? '<tr><td colspan="5" style="text-align:center;">No invoices found.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } 
+        
+        else if (tabId === 'profile') {
+          // Profile Details
+          const profile = cachedData.profile || {};
+          html += `
+            <div class="dashboard-card">
+              <h3>Personal Account Information</h3>
+              <div class="dashboard-profile-info">
+                <div class="dashboard-profile-group"><label>Full Name</label><p>${profile.name}</p></div>
+                <div class="dashboard-profile-group"><label>Email Address</label><p>${profile.email}</p></div>
+                <div class="dashboard-profile-group"><label>Role Profile</label><p>${profile.role.replace('_', ' ').toUpperCase()}</p></div>
+              </div>
+            </div>
+          `;
+        }
+
+        // --- TEACHER VIEWS ---
+        else if (tabId === 'students') {
+          const students = cachedData.students || [];
+          html += `
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${students.map(s => `
+                    <tr>
+                      <td><strong>${s.name}</strong></td>
+                      <td>${s.email}</td>
+                      <td><span class="stat-badge badge-enrolled">Enrolled</span></td>
+                    </tr>
+                  `).join('')}
+                  ${students.length === 0 ? '<tr><td colspan="3" style="text-align:center;">No students enrolled in your classes yet.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'lessons-mgr') {
+          const classes = cachedData.classes || [];
+          html += `
+            <div class="dashboard-form-box">
+              <h3>Upload & Link Video Lesson</h3>
+              <form id="addLessonForm">
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <select id="lesClassId" required>
+                    <option value="">Choose Class</option>
+                    ${classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                  <label>Target Class</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="lesTitle" placeholder=" " required>
+                  <label>Lesson Title</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:20px;">
+                  <input type="url" id="lesUrl" placeholder=" " required>
+                  <label>Video Link (YouTube / Vimeo)</label>
+                </div>
+                <button type="submit" class="btn solid">Publish Lesson Link</button>
+              </form>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'resources') {
+          const lessons = cachedData.lessons || [];
+          html += `
+            <div class="dashboard-form-box">
+              <h3>Add Notes or Assignments to Lesson</h3>
+              <form id="addResourceForm">
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <select id="resLessonId" required>
+                    <option value="">Choose Lesson</option>
+                    ${lessons.map(l => `<option value="${l.id}">${l.title}</option>`).join('')}
+                  </select>
+                  <label>Select Lesson</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="resTitle" placeholder=" " required>
+                  <label>Resource Title (e.g. MSCE Trigonometry formulas)</label>
+                </div>
+                <button type="submit" class="btn solid">Upload Resource</button>
+              </form>
+            </div>
+          `;
+        }
+
+        // --- ADMIN VIEWS ---
+        else if (tabId === 'applications') {
+          const apps = cachedData.applications || [];
+          html += `
+            <div class="dashboard-card" style="margin-bottom: 18px;">
+              <h3>Admissions Workflow</h3>
+              <p style="margin-top: 8px; color: #64748b;">Review applications, issue invoices, create student accounts, and assign classes from one place.</p>
+            </div>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Programme</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${apps.map(a => {
+                    let actionButtons = '';
+                    if (a.status === 'Pending' || a.status === 'Under Review') {
+                      actionButtons = `
+                        <button class="btn solid update-app-status-btn" data-id="${a.id}" data-status="Approved">Approve</button>
+                        <button class="btn danger update-app-status-btn" data-id="${a.id}" data-status="Rejected">Reject</button>
+                        <button class="btn secondary generate-invoice-btn" data-id="${a.id}">Invoice</button>
+                      `;
+                    } else if (a.status === 'Approved') {
+                      actionButtons = `
+                        <button class="btn solid create-account-btn" data-id="${a.id}">Create Account</button>
+                        <button class="btn secondary generate-invoice-btn" data-id="${a.id}">Invoice</button>
+                      `;
+                    } else if (a.status === 'Enrolled') {
+                      actionButtons = `
+                        <button class="btn secondary assign-class-btn" data-email="${a.studentEmail}">Assign Class</button>
+                      `;
+                    } else {
+                      actionButtons = `<span style="font-size:11px;color:#94a3b8;">No action required</span>`;
+                    }
+                    return `
+                      <tr>
+                        <td>
+                          <strong>${a.studentName}</strong><br>
+                          <small style="color:#64748b;">${a.studentEmail} • ${a.studentPhone}</small>
+                        </td>
+                        <td>${a.programme}</td>
+                        <td>${a.date}</td>
+                        <td><span class="stat-badge badge-${a.status.toLowerCase()}">${a.status}</span></td>
+                        <td>
+                          <div class="dashboard-actions-row">${actionButtons}</div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                  ${apps.length === 0 ? '<tr><td colspan="5" style="text-align:center;">No applications in database.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'invoices-admin') {
+          const invoices = cachedData.invoices || [];
+          html += `
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Invoice No</th>
+                    <th>Applicant</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${invoices.map(inv => `
+                    <tr>
+                      <td><code>${inv.applicationNo}</code></td>
+                      <td>${inv.studentName}</td>
+                      <td><strong>MWK ${Number(inv.amount).toLocaleString()}</strong></td>
+                      <td><span class="stat-badge badge-${inv.status.toLowerCase()}">${inv.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'students-admin') {
+          const students = cachedData.students || [];
+          html += `
+            <div class="dashboard-card" style="margin-bottom: 18px;">
+              <h3>Student Accounts</h3>
+              <p style="margin-top: 8px; color: #64748b;">All student accounts created through the admissions workflow appear here.</p>
+            </div>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Enrolled Classes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${students.map(s => `
+                    <tr>
+                      <td><strong>${s.name}</strong></td>
+                      <td>${s.email}</td>
+                      <td>Student Account</td>
+                      <td>${(s.enrolledClasses || []).join(', ') || 'None yet'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'teachers-admin') {
+          const teachers = cachedData.teachers || [];
+          html += `
+            <div class="dashboard-form-box">
+              <h3>Create Teacher Account</h3>
+              <form id="createTeacherForm">
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="teacherName" placeholder=" " required>
+                  <label>Teacher Name</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="email" id="teacherEmail" placeholder=" " required>
+                  <label>Email Address</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:20px;">
+                  <input type="text" id="teacherClasses" placeholder=" " value="class-1,class-2">
+                  <label>Assigned Class Codes (comma separated)</label>
+                </div>
+                <button type="submit" class="btn solid">Create Teacher</button>
+              </form>
+            </div>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Teacher Name</th>
+                    <th>Email</th>
+                    <th>Assigned Classes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${teachers.map(t => `
+                    <tr>
+                      <td><strong>${t.name}</strong></td>
+                      <td>${t.email}</td>
+                      <td>${(t.assignedClasses || []).join(', ') || 'No classes assigned'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'classes-admin') {
+          const classes = cachedData.classes || [];
+          html += `
+            <div class="dashboard-form-box">
+              <h3>Create New Class</h3>
+              <form id="createClassForm">
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="classCode" placeholder=" " required>
+                  <label>Class Code</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="className" placeholder=" " required>
+                  <label>Class Name</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="classType" placeholder=" " required>
+                  <label>Class Type</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:20px;">
+                  <input type="text" id="classTeacher" placeholder=" " required>
+                  <label>Assigned Teacher</label>
+                </div>
+                <button type="submit" class="btn solid">Create Class</button>
+              </form>
+            </div>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Class Name</th>
+                    <th>Type</th>
+                    <th>Assigned Teacher</th>
+                    <th>Students Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${classes.map(c => `
+                    <tr>
+                      <td><strong>${c.name}</strong><br><small>${c.id}</small></td>
+                      <td>${c.type}</td>
+                      <td>${c.teacher}</td>
+                      <td>${c.students.length} students</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'lessons-admin') {
+          const lessons = cachedData.lessons || [];
+          const classes = cachedData.classes || [];
+          html += `
+            <div class="dashboard-form-box">
+              <h3>Publish Lesson</h3>
+              <form id="createLessonAdminForm">
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <select id="adminLessonClassId" required>
+                    <option value="">Choose class</option>
+                    ${classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                  <label>Target Class</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="text" id="adminLessonTitle" placeholder=" " required>
+                  <label>Lesson Title</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:16px;">
+                  <input type="url" id="adminLessonUrl" placeholder=" " required>
+                  <label>Video Link (YouTube / Vimeo)</label>
+                </div>
+                <div class="floating-field" style="margin-bottom:20px;">
+                  <input type="text" id="adminLessonResources" placeholder=" " value="Class Notes PDF, Assignment Sheet">
+                  <label>Resource Titles (comma separated)</label>
+                </div>
+                <button type="submit" class="btn solid">Publish Lesson</button>
+              </form>
+            </div>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Lesson Title</th>
+                    <th>Class</th>
+                    <th>Video Link</th>
+                    <th>Resources</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${lessons.map(l => `
+                    <tr>
+                      <td><strong>${l.title}</strong></td>
+                      <td>${l.classId}</td>
+                      <td><a href="${l.videoUrl}" target="_blank">Open</a></td>
+                      <td>${l.resources.map(r => r.title).join(', ') || 'None'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        else if (tabId === 'settings') {
+          html += `
+            <div class="dashboard-card">
+              <h3>System Settings</h3>
+              <p style="margin-bottom: 20px;">Tuition and fee configurations for local development and WordPress-ready workflow management.</p>
+              <div class="floating-field" style="margin-bottom:16px;">
+                <input type="text" value="MWK 30,000" readonly>
+                <label>Secondary Tuition Base Fee</label>
+              </div>
+              <div class="floating-field" style="margin-bottom:16px;">
+                <input type="text" value="MWK 10,000" readonly>
+                <label>Tuition Extra Subject Fee</label>
+              </div>
+              <div class="floating-field" style="margin-bottom:16px;">
+                <input type="text" value="MWK 50,000" readonly>
+                <label>Professional Training Course Fee</label>
+              </div>
+              <button class="btn secondary" id="resetDemoDataBtn" type="button">Reset Demo Data</button>
+            </div>
+          `;
+        }
+
+        area.innerHTML = html;
+        bindDynamicEvents();
+      }
+
+      // Action Handlers
+      function bindDynamicEvents() {
+        // Teacher Publish Lesson Link
+        const addLesson = document.getElementById('addLessonForm');
+        if (addLesson) {
+          addLesson.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const classId = document.getElementById('lesClassId').value;
+            const title = document.getElementById('lesTitle').value;
+            const url = document.getElementById('lesUrl').value;
+            NzeruAPI.teacherAddLesson(classId, title, url, []).then(() => {
+              alert('Lesson published successfully!');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('classes');
+              });
+            });
+          });
+        }
+
+        // Teacher Upload Resources
+        const addResource = document.getElementById('addResourceForm');
+        if (addResource) {
+          addResource.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const lesId = document.getElementById('resLessonId').value;
+            const title = document.getElementById('resTitle').value;
+
+            // Mock update resource in localStorage
+            const lessons = JSON.parse(localStorage.getItem('nzeru_lessons'));
+            const idx = lessons.findIndex(l => l.id === lesId);
+            if (idx !== -1) {
+              lessons[idx].resources.push({ title, url: '#', type: 'pdf' });
+              localStorage.setItem('nzeru_lessons', JSON.stringify(lessons));
+              alert('Resource added to lesson!');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('classes');
+              });
+            }
+          });
+        }
+
+        // Admin status update button clicks
+        document.querySelectorAll('.update-app-status-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const status = btn.dataset.status;
+            NzeruAPI.adminUpdateStatus(id, status).then(() => {
+              alert(`Application status set to ${status}.`);
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('applications');
+              });
+            });
+          });
+        });
+
+        document.querySelectorAll('.generate-invoice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            NzeruAPI.adminGenerateInvoice(id).then(() => {
+              alert('Invoice generated successfully.');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('applications');
+              });
+            });
+          });
+        });
+
+        // Admin Create Account button clicks
+        document.querySelectorAll('.create-account-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            NzeruAPI.adminCreateStudentAccount(id).then(() => {
+              alert('Student User Account created! They can now log in using email address and password "password".');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('applications');
+              });
+            });
+          });
+        });
+
+        // Admin assign class button clicks
+        document.querySelectorAll('.assign-class-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.dataset.email;
+            const classId = prompt('Enter Class Code to assign (e.g. class-1, class-2):', 'class-1');
+            if (classId) {
+              NzeruAPI.adminAssignClass(email, classId).then(() => {
+                alert(`Student assigned to class ${classId.toUpperCase()}!`);
+                NzeruAPI.getDashboardData().then(data => {
+                  cachedData = data;
+                  loadTab('applications');
+                });
+              });
+            }
+          });
+        });
+
+        const createClassForm = document.getElementById('createClassForm');
+        if (createClassForm) {
+          createClassForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const payload = {
+              id: document.getElementById('classCode').value.trim(),
+              name: document.getElementById('className').value.trim(),
+              type: document.getElementById('classType').value.trim(),
+              teacher: document.getElementById('classTeacher').value.trim()
+            };
+            NzeruAPI.adminCreateClass(payload).then(() => {
+              alert('Class created successfully.');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('classes-admin');
+              });
+            });
+          });
+        }
+
+        const createTeacherForm = document.getElementById('createTeacherForm');
+        if (createTeacherForm) {
+          createTeacherForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const payload = {
+              name: document.getElementById('teacherName').value.trim(),
+              email: document.getElementById('teacherEmail').value.trim(),
+              assignedClasses: document.getElementById('teacherClasses').value.split(',').map(item => item.trim()).filter(Boolean)
+            };
+            NzeruAPI.adminCreateTeacher(payload).then(() => {
+              alert('Teacher account created locally.');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('teachers-admin');
+              });
+            });
+          });
+        }
+
+        const createLessonAdminForm = document.getElementById('createLessonAdminForm');
+        if (createLessonAdminForm) {
+          createLessonAdminForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const payload = {
+              classId: document.getElementById('adminLessonClassId').value,
+              title: document.getElementById('adminLessonTitle').value.trim(),
+              videoUrl: document.getElementById('adminLessonUrl').value.trim(),
+              resources: document.getElementById('adminLessonResources').value.split(',').map(item => ({ title: item.trim(), url: '#', type: 'resource' })).filter(item => item.title)
+            };
+            NzeruAPI.adminCreateLesson(payload).then(() => {
+              alert('Lesson published successfully.');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('lessons-admin');
+              });
+            });
+          });
+        }
+
+        const resetBtn = document.getElementById('resetDemoDataBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            if (confirm('Reset the local portal demo data?')) {
+              localStorage.removeItem('nzeru_users');
+              localStorage.removeItem('nzeru_classes');
+              localStorage.removeItem('nzeru_lessons');
+              localStorage.removeItem('nzeru_applications');
+              localStorage.removeItem('nzeru_invoices');
+              localStorage.removeItem('nzeru_session');
+              localStorage.setItem('nzeru_registered', 'false');
+              NzeruAPI.getDashboardData().then(data => {
+                cachedData = data;
+                loadTab('settings');
+              });
+            }
+          });
+        }
+      }
+
+      // Authentication Form Submit
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value;
+        loginError.style.display = 'none';
+
+        NzeruAPI.login(email, pass).then(user => {
+          initPortal();
+        }).catch(err => {
+          loginError.textContent = err;
+          loginError.style.display = 'block';
+        });
+      });
+
+      // Logout handler
+      document.getElementById('portalLogoutBtn').addEventListener('click', () => {
+        NzeruAPI.logout().then(() => {
+          initPortal();
+        });
+      });
+
+      // Simulation controller button triggers
+      document.querySelectorAll('.sim-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const role = btn.dataset.role;
+          if (role === 'logged-out') {
+            localStorage.removeItem('nzeru_session');
+          } else {
+            const users = JSON.parse(localStorage.getItem('nzeru_users'));
+            const user = users.find(u => u.role === role);
+            if (user) {
+              localStorage.setItem('nzeru_session', JSON.stringify(user));
+            }
+          }
+          initPortal();
+        });
+      });
+
+      initPortal();
+    });
+  </script>
+</body>
+</html>
