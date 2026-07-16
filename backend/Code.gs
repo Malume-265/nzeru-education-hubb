@@ -23,7 +23,12 @@
  *    this is your own Google account, so this is safe and free.
  * 6. Copy the deployed Web App URL. Paste it into js/main.js as
  *    NZERU_BACKEND_URL (see comment there).
- * 7. Whenever you edit this script, you must create a NEW deployment
+ * 7. Generate a long random string (e.g. from a password generator) and
+ *    paste it into DASHBOARD_TOKEN below AND into js/portal.js as
+ *    NZERU_DASHBOARD_TOKEN. This gates pages/dashboard.html's read/update
+ *    access to real applicant data — without it, anyone who finds your
+ *    Web App URL could read every applicant's personal details.
+ * 8. Whenever you edit this script, you must create a NEW deployment
  *    version (Deploy → Manage deployments → Edit → New version) for
  *    changes to take effect on the live URL.
  *
@@ -39,9 +44,28 @@ const RECEIPTS_FOLDER_ID = ''; // optional — leave blank to use My Drive root
 const NOTIFY_EMAIL = 'nzerueducationhub@gmail.com';
 const TIMEZONE = 'Africa/Blantyre';
 
+// A shared secret so random visitors can't GET every applicant's personal
+// data just by finding your Web App URL. Generate any long random string
+// (e.g. from https://www.uuidgenerator.net/) and paste it here AND in
+// js/portal.js (NZERU_DASHBOARD_TOKEN). Treat it like a password.
+const DASHBOARD_TOKEN = 'PASTE_A_LONG_RANDOM_SECRET_HERE';
+
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
+
+    if (payload.action === 'updateStatus') {
+      return handleUpdateStatus(payload);
+    }
+
+    return handleSubmitApplication(payload);
+  } catch (err) {
+    return jsonResponse({ success: false, message: String(err && err.message ? err.message : err) });
+  }
+}
+
+function handleSubmitApplication(payload) {
+  try {
     const formType = payload.formType === 'professional' ? 'professional' : 'school';
 
     if (!payload.applicationNumber) {
@@ -70,8 +94,40 @@ function doPost(e) {
   }
 }
 
+function handleUpdateStatus(payload) {
+  if (payload.token !== DASHBOARD_TOKEN) {
+    return jsonResponse({ success: false, message: 'Unauthorized' });
+  }
+  const parts = String(payload.id || '').split('-');
+  const formType = parts[0];
+  const rowNumber = Number(parts[1]);
+  if ((formType !== 'school' && formType !== 'professional') || !rowNumber) {
+    return jsonResponse({ success: false, message: 'Invalid application id' });
+  }
+
+  const sheet = getSheet(formType);
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const statusCol = headers.indexOf('Status') + 1;
+  if (!statusCol) {
+    return jsonResponse({ success: false, message: 'Status column missing — re-deploy the latest Code.gs.' });
+  }
+  sheet.getRange(rowNumber, statusCol).setValue(payload.status);
+  return jsonResponse({ success: true });
+}
+
 function doGet(e) {
-  return ContentService.createTextOutput('NZERU registration backend is running.');
+  const token = e.parameter && e.parameter.token;
+  if (!token) {
+    return ContentService.createTextOutput('NZERU registration backend is running.');
+  }
+  if (token !== DASHBOARD_TOKEN) {
+    return jsonResponse({ success: false, message: 'Unauthorized' });
+  }
+  try {
+    return jsonResponse({ success: true, applications: getApplicationsForDashboard() });
+  } catch (err) {
+    return jsonResponse({ success: false, message: String(err && err.message ? err.message : err) });
+  }
 }
 
 function jsonResponse(obj) {
@@ -99,8 +155,8 @@ function getSheet(formType) {
   if (!sheet) {
     sheet = ss.insertSheet(name);
     const headers = formType === 'professional'
-      ? ['Tracking #', 'Submitted', 'Full Name', 'Email', 'Phone', 'Residence', 'Course', 'Mode', 'Fee', 'Payment Status', 'Receipt']
-      : ['Tracking #', 'Submitted', 'Student Name', 'Gender', 'DOB', 'District', 'Phone', 'Email', 'Guardian', 'Guardian Phone', 'Programme', 'Compulsory Subjects', 'Extra Subjects', 'Fee', 'Payment Status', 'Receipt'];
+      ? ['Tracking #', 'Submitted', 'Full Name', 'Email', 'Phone', 'Residence', 'Course', 'Mode', 'Fee', 'Payment Status', 'Receipt', 'Status']
+      : ['Tracking #', 'Submitted', 'Student Name', 'Gender', 'DOB', 'District', 'Phone', 'Email', 'Guardian', 'Guardian Phone', 'Programme', 'Compulsory Subjects', 'Extra Subjects', 'Fee', 'Payment Status', 'Receipt', 'Status'];
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
@@ -113,16 +169,67 @@ function logToSheet(formType, data, receiptUrl) {
   if (formType === 'professional') {
     sheet.appendRow([
       data.applicationNumber, data.submittedAt, data.fullName, data.email, data.phone,
-      data.residence, data.course, data.learningMode, data.fee, data.paymentStatus, receiptUrl
+      data.residence, data.course, data.learningMode, data.fee, data.paymentStatus, receiptUrl, 'Pending'
     ]);
   } else {
     sheet.appendRow([
       data.applicationNumber, data.submittedAt, data.studentName, data.studentGender, data.studentDob,
       data.studentDistrict, data.studentPhone, data.studentEmail, data.guardianName, data.guardianPhone,
       data.programme, (data.compulsorySubjects || []).join(', '), (data.extraSubjects || []).join(', '),
-      data.fee, data.paymentStatus, receiptUrl
+      data.fee, data.paymentStatus, receiptUrl, 'Pending'
     ]);
   }
+}
+
+/* ── DASHBOARD READ (for pages/dashboard.html) ───────────────────────── */
+
+function getApplicationsForDashboard() {
+  const result = [];
+  ['school', 'professional'].forEach((formType) => {
+    const sheet = getSheet(formType);
+    const values = sheet.getDataRange().getValues();
+    const headers = values[0];
+    for (let r = 1; r < values.length; r++) {
+      const row = values[r];
+      const obj = {};
+      headers.forEach((h, i) => { obj[h] = row[i]; });
+      result.push(normalizeApplication(formType, obj, r + 1)); // r+1 = actual 1-indexed sheet row
+    }
+  });
+  // Most recent first
+  result.sort((a, b) => new Date(b.date) - new Date(a.date));
+  return result;
+}
+
+function normalizeApplication(formType, obj, rowNumber) {
+  const base = {
+    id: `${formType}-${rowNumber}`,
+    type: formType,
+    trackingNumber: obj['Tracking #'],
+    date: obj['Submitted'],
+    fee: obj['Fee'],
+    paymentStatus: obj['Payment Status'],
+    receiptUrl: obj['Receipt'] || null,
+    status: obj['Status'] || 'Pending'
+  };
+  if (formType === 'professional') {
+    return Object.assign(base, {
+      studentName: obj['Full Name'],
+      studentEmail: obj['Email'],
+      studentPhone: obj['Phone'],
+      programme: obj['Course']
+    });
+  }
+  return Object.assign(base, {
+    studentName: obj['Student Name'],
+    studentEmail: obj['Email'],
+    studentPhone: obj['Phone'],
+    guardianName: obj['Guardian'],
+    guardianPhone: obj['Guardian Phone'],
+    programme: obj['Programme'],
+    compulsorySubjects: String(obj['Compulsory Subjects'] || '').split(',').map((s) => s.trim()).filter(Boolean),
+    extraSubjects: String(obj['Extra Subjects'] || '').split(',').map((s) => s.trim()).filter(Boolean)
+  });
 }
 
 /* ── RECEIPT UPLOAD ──────────────────────────────────────────────────── */

@@ -842,8 +842,8 @@
         document.querySelectorAll('.generate-invoice-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            NzeruAPI.adminGenerateInvoice(id).then(() => {
-              alert('Invoice generated successfully.');
+            NzeruAPI.adminGenerateInvoice(id).then((result) => {
+              alert(result && result.success === false ? result.message : 'Invoice generated successfully.');
               NzeruAPI.getDashboardData().then(data => {
                 cachedData = data;
                 loadTab('applications');
@@ -856,8 +856,8 @@
         document.querySelectorAll('.create-account-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            NzeruAPI.adminCreateStudentAccount(id).then(() => {
-              alert('Student User Account created! They can now log in using email address and password "password".');
+            NzeruAPI.adminCreateStudentAccount(id).then((result) => {
+              alert(result && result.success === false ? result.message : 'Student User Account created! They can now log in using email address and password "password".');
               NzeruAPI.getDashboardData().then(data => {
                 cachedData = data;
                 loadTab('applications');

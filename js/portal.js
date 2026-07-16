@@ -6,6 +6,40 @@
   // Detect WordPress Mode
   const isWP = window.nzeruWPActive === true;
 
+  /* =========================================================
+     REGISTRATION BACKEND (Google Apps Script) — dashboard read
+     Paste the SAME Web App URL used in js/main.js, and the SAME
+     DASHBOARD_TOKEN set in backend/Code.gs. Until both are set,
+     the admin dashboard shows local demo data only.
+     ========================================================= */
+  const NZERU_BACKEND_URL = 'PASTE_YOUR_DEPLOYED_APPS_SCRIPT_URL_HERE';
+  const NZERU_DASHBOARD_TOKEN = 'PASTE_A_LONG_RANDOM_SECRET_HERE';
+
+  function backendConfigured() {
+    return NZERU_BACKEND_URL && !NZERU_BACKEND_URL.includes('PASTE_YOUR_DEPLOYED')
+      && NZERU_DASHBOARD_TOKEN && !NZERU_DASHBOARD_TOKEN.includes('PASTE_A_LONG');
+  }
+
+  function fetchRealApplications() {
+    if (!backendConfigured()) return Promise.resolve(null);
+    const url = `${NZERU_BACKEND_URL}?token=${encodeURIComponent(NZERU_DASHBOARD_TOKEN)}`;
+    return fetch(url)
+      .then((res) => res.json())
+      .then((data) => (data.success ? data.applications : null))
+      .catch(() => null); // fail silently to local demo data — dashboard should never hard-crash
+  }
+
+  function pushStatusToBackend(appId, newStatus) {
+    if (!backendConfigured()) return Promise.resolve({ success: false });
+    return fetch(NZERU_BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'updateStatus', id: appId, status: newStatus, token: NZERU_DASHBOARD_TOKEN })
+    })
+      .then((res) => res.json())
+      .catch(() => ({ success: false }));
+  }
+
   // Local Storage Mock DB keys
   const KEYS = {
     SESSION: 'nzeru_session',
@@ -250,26 +284,49 @@
                 return app && app.studentEmail === user.email;
               });
               response.profile = user;
+              resolve(response);
             } else if (user.role === 'teacher') {
               response.classes = classes.filter(c => c.teacher === user.name);
               const classIds = response.classes.map(c => c.id);
               response.lessons = lessons.filter(l => classIds.includes(l.classId));
-              
+
               const enrolledEmails = [];
               response.classes.forEach(c => enrolledEmails.push(...c.students));
               response.students = users.filter(u => enrolledEmails.includes(u.email));
               response.profile = user;
+              resolve(response);
             } else if (user.role === 'administrator' || user.role === 'admissions_officer') {
-              response.applications = applications;
-              response.invoices = invoices;
               response.students = users.filter(u => u.role === 'student');
               response.teachers = users.filter(u => u.role === 'teacher');
               response.classes = classes;
               response.lessons = lessons;
               response.profile = user;
-            }
 
-            resolve(response);
+              // Real applicants (from the Google Sheet backend) take priority
+              // over the built-in demo records once the backend is wired up.
+              fetchRealApplications().then((realApps) => {
+                if (realApps) {
+                  response.applications = realApps;
+                  response.invoices = realApps.map((a) => ({
+                    id: `inv-${a.id}`,
+                    applicationNo: a.trackingNumber,
+                    studentName: a.studentName,
+                    amount: a.fee,
+                    status: a.paymentStatus && String(a.paymentStatus).includes('Uploaded') ? 'Paid' : 'Pending',
+                    date: a.date,
+                    receiptUrl: a.receiptUrl || null
+                  }));
+                  response.usingLiveData = true;
+                } else {
+                  response.applications = applications;
+                  response.invoices = invoices;
+                  response.usingLiveData = false;
+                }
+                resolve(response);
+              });
+            } else {
+              resolve(response);
+            }
           }, 300);
         }
       });
@@ -289,6 +346,13 @@
             body: formData
           }).then(res => res.json()).then(resolve);
         } else {
+          const isLiveApplication = /^(school|professional)-\d+$/.test(appId);
+
+          if (isLiveApplication) {
+            pushStatusToBackend(appId, newStatus).then((result) => resolve(result || { success: true }));
+            return;
+          }
+
           const applications = JSON.parse(localStorage.getItem(KEYS.APPLICATIONS));
           const appIndex = applications.findIndex(a => a.id === appId);
           if (appIndex !== -1) {
@@ -321,6 +385,10 @@
             body: formData
           }).then(res => res.json()).then(resolve);
         } else {
+          if (/^(school|professional)-\d+$/.test(appId)) {
+            resolve({ success: false, message: 'Account creation for live applicants isn\'t wired up yet — create their login manually for now.' });
+            return;
+          }
           const applications = JSON.parse(localStorage.getItem(KEYS.APPLICATIONS));
           const app = applications.find(a => a.id === appId);
           if (app) {
@@ -389,6 +457,10 @@
             body: formData
           }).then(res => res.json()).then(resolve);
         } else {
+          if (/^(school|professional)-\d+$/.test(appId)) {
+            resolve({ success: false, message: 'Live applicants already have an invoice — it\'s generated automatically from their submission.' });
+            return;
+          }
           const applications = JSON.parse(localStorage.getItem(KEYS.APPLICATIONS));
           const invoices = JSON.parse(localStorage.getItem(KEYS.INVOICES));
           const app = applications.find(a => a.id === appId);
