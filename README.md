@@ -69,7 +69,28 @@ python3 scripts/compress_images.py
 
 This is a one-off maintenance utility, not part of the site runtime.
 
+## Automatic Registration Submission (Free Backend)
+
+`pages/register-msce-igsce.html` and `pages/register-professional-development.html` submit
+directly to a free **Google Apps Script** backend (`backend/Code.gs`) when the applicant
+clicks Submit. It:
+
+1. Logs the application to a Google Sheet (your applicant database).
+2. Generates a combined application + invoice PDF.
+3. Emails that PDF automatically to NZERU and to the applicant — no manual step required.
+4. Saves the uploaded payment receipt to Google Drive and links it in the Sheet/email.
+
+**Setup (one-time, ~10 minutes, completely free):** follow the numbered steps at the top of
+`backend/Code.gs`, then paste your deployed Web App URL into `NZERU_BACKEND_URL` near the top
+of `js/main.js`. Until that URL is set, submissions fall back to opening a pre-filled email
+draft that the applicant must finish manually — the site still works, it's just not automatic.
+
+Free-tier limits: Gmail on a personal account sends up to 100 emails/day (each submission uses
+1–2 of that quota) — comfortably enough for a small school's registration volume, with a
+one-line change to a Workspace account (1,500/day) if you ever outgrow it.
+
 ## Deployment
+
 
 This is a static site, so it deploys as-is to any static host. For GitHub Pages:
 

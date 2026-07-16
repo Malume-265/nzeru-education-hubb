@@ -236,6 +236,41 @@ function generateTrackingNumber(prefix = 'NZR') {
   return `${prefix}-${datePart}-${randomPart}`;
 }
 
+/* =========================================================
+   REGISTRATION BACKEND (Google Apps Script)
+   Deploy backend/Code.gs as a Web App (see the setup notes at
+   the top of that file), then paste the deployed URL below.
+   Until this is set, submissions fall back to the mailto: flow.
+   ========================================================= */
+const NZERU_BACKEND_URL = 'PASTE_YOUR_DEPLOYED_APPS_SCRIPT_URL_HERE';
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result); // "data:<mime>;base64,<data>"
+    reader.onerror = () => reject(new Error('Could not read the uploaded file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function sendToNzeruBackend(payload) {
+  if (!NZERU_BACKEND_URL || NZERU_BACKEND_URL.includes('PASTE_YOUR_DEPLOYED')) {
+    return Promise.reject(new Error('Backend URL not configured yet.'));
+  }
+  // Content-Type: text/plain keeps this a "simple request" so the browser
+  // skips a CORS preflight (Apps Script web apps don't handle OPTIONS well).
+  return fetch(NZERU_BACKEND_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data.success) throw new Error(data.message || 'Submission failed.');
+      return data;
+    });
+}
+
 function collectFormValues(form) {
   if (!form) return {};
   const formData = new FormData(form);
@@ -1078,13 +1113,14 @@ function setupSchoolForm() {
   const submitBtn = document.getElementById('schoolSubmitBtn');
   const emailFallbackBtn = document.getElementById('schoolEmailFallbackBtn');
 
-  submitBtn?.addEventListener('click', (e) => {
+  submitBtn?.addEventListener('click', async (e) => {
     e.preventDefault();
     const values = collectFormValues(schoolForm);
     const selectedPayment = schoolForm.querySelector('.payment-option-card.selected')?.dataset.option || 'now';
-    const receipt = schoolForm.querySelector('input[name="schoolReceipt"]');
+    const receiptInput = schoolForm.querySelector('input[name="schoolReceipt"]');
+    const receiptFile = receiptInput?.files?.[0] || null;
 
-    if (selectedPayment === 'now' && !receipt?.value) {
+    if (selectedPayment === 'now' && !receiptFile) {
       alert('Please upload a payment receipt to continue.');
       return;
     }
@@ -1093,39 +1129,61 @@ function setupSchoolForm() {
     const extraSubjects = getSelectedExtraSubjects(schoolForm);
     const fee = calculateSchoolFee(compulsorySubjects.length, extraSubjects.length);
     const programme = schoolForm.querySelector('input[name="programme"]:checked')?.value || '';
+    const refNumber = generateTrackingNumber('NZR');
 
-    // Prepare payload for API
+    delete values.schoolReceipt; // strip the raw File object — not JSON-safe, sent separately as base64
+
     const payload = {
+      formType: 'school',
       ...values,
       programme: programme,
       compulsorySubjects: compulsorySubjects,
       extraSubjects: extraSubjects,
       fee: fee,
-      paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending'
+      applicationNumber: refNumber,
+      paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending',
+      submittedAt: new Date().toISOString()
     };
 
-    NzeruAPI.submitApplication(payload).then(() => {
-      const refNumber = generateTrackingNumber('NZR');
-      const appDoc = `Application for ${values.studentName} - ${programme}`;
-      const invoiceDoc = `Invoice - ${formatMoney(fee)}`;
+    const originalLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    const appDoc = `Application for ${values.studentName} - ${programme}`;
+    const invoiceDoc = `Invoice - ${formatMoney(fee)}`;
+
+    // Keep a local copy too, so the demo dashboard still has something to show
+    NzeruAPI.submitApplication(payload).catch(() => {});
+
+    try {
+      if (receiptFile) {
+        payload.receiptBase64 = await fileToBase64(receiptFile);
+        payload.receiptFileName = receiptFile.name;
+      }
+
+      await sendToNzeruBackend(payload);
+
+      // Automatic path succeeded — application, invoice, and receipt are
+      // already emailed to NZERU and to the applicant. No manual step needed.
+      showSuccessScreen('schoolSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, schoolForm);
+    } catch (err) {
+      console.error('Automatic submission failed, falling back to email draft:', err);
 
       showSuccessScreen('schoolSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, schoolForm);
-      
-      // Prepare email
+
+      // Fallback: prefill an email draft. The applicant must still attach
+      // the downloaded application/invoice and press send themselves.
       const emailSubject = `NZERU School Application - ${refNumber}`;
       const emailBody = `Dear Admissions Team,\n\nPlease find attached my school application for ${programme}.\n\nApplication Reference: ${refNumber}\nStudent Name: ${values.studentName}\nEmail: ${values.studentEmail}\nPhone: ${values.studentPhone}\n\nThank you.\n\nBest regards,\n${values.studentName}`;
-
-      // Open email client
       const mailtoLink = `mailto:nzerueducationhub@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
       window.location.href = mailtoLink;
-
-      // Fallback button
       if (emailFallbackBtn) {
         emailFallbackBtn.href = mailtoLink;
       }
-    }).catch((err) => {
-      alert('Error submitting application: ' + err);
-    });
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
   });
 
   // ────── INIT FORM STATE ──────
@@ -1395,44 +1453,71 @@ function setupProfessionalForm() {
   const submitBtn = document.getElementById('proSubmitBtn');
   const emailFallbackBtn = document.getElementById('proEmailFallbackBtn');
 
-  submitBtn?.addEventListener('click', (e) => {
+  submitBtn?.addEventListener('click', async (e) => {
     e.preventDefault();
     const values = collectFormValues(professionalForm);
     const selectedPayment = document.querySelector('.payment-option-card.selected')?.dataset.option || 'now';
-    const receipt = professionalForm.querySelector('input[name="professionalReceipt"]');
+    const receiptInput = professionalForm.querySelector('input[name="professionalReceipt"]');
+    const receiptFile = receiptInput?.files?.[0] || null;
 
-    if (selectedPayment === 'now' && !receipt?.value) {
+    if (selectedPayment === 'now' && !receiptFile) {
       alert('Please upload a payment receipt to continue.');
       return;
     }
 
-    // Prepare payload for API
+    const fee = calculateProfessionalFee(values.course);
+    const refNumber = generateTrackingNumber('NZR');
+
+    delete values.professionalReceipt; // strip the raw File object — not JSON-safe, sent separately as base64
+
     const payload = {
+      formType: 'professional',
       ...values,
-      fee: calculateProfessionalFee(values.course),
-      paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending'
+      fee: fee,
+      applicationNumber: refNumber,
+      paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending',
+      submittedAt: new Date().toISOString()
     };
 
-    NzeruAPI.submitApplication(payload).then(() => {
-      const refNumber = generateTrackingNumber('NZR');
-      const appDoc = `Application for ${values.fullName} - ${values.course}`;
-      const invoiceDoc = `Invoice - MWK 50,000`;
+    const originalLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    const appDoc = `Application for ${values.fullName} - ${values.course}`;
+    const invoiceDoc = `Invoice - MWK 50,000`;
+
+    // Keep a local copy too, so the demo dashboard still has something to show
+    NzeruAPI.submitApplication(payload).catch(() => {});
+
+    try {
+      if (receiptFile) {
+        payload.receiptBase64 = await fileToBase64(receiptFile);
+        payload.receiptFileName = receiptFile.name;
+      }
+
+      await sendToNzeruBackend(payload);
+
+      // Automatic path succeeded — application, invoice, and receipt are
+      // already emailed to NZERU and to the applicant. No manual step needed.
+      showSuccessScreen('proSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, professionalForm);
+    } catch (err) {
+      console.error('Automatic submission failed, falling back to email draft:', err);
 
       showSuccessScreen('proSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, professionalForm);
-      
-      // Prepare email
+
+      // Fallback: prefill an email draft. The applicant must still attach
+      // the downloaded application/invoice and press send themselves.
       const emailSubject = `NZERU Professional Development Application - ${refNumber}`;
       const emailBody = `Dear Admissions Team,\n\nPlease find attached my professional development application for ${values.course}.\n\nApplication Reference: ${refNumber}\nApplicant Name: ${values.fullName}\nEmail: ${values.email}\nPhone: ${values.phone}\n\nThank you.\n\nBest regards,\n${values.fullName}`;
-
-      // Open email client
       const mailtoLink = `mailto:nzerueducationhub@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
       window.location.href = mailtoLink;
-
-      // Fallback button
-      emailFallbackBtn.href = mailtoLink;
-    }).catch((err) => {
-      alert('Error submitting application: ' + err);
-    });
+      if (emailFallbackBtn) {
+        emailFallbackBtn.href = mailtoLink;
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
   });
 
   // ────── INIT FORM STATE ──────
