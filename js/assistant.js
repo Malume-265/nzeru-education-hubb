@@ -265,34 +265,68 @@ ${pageText}
   }
 
   // ────── INITIALIZE ALL ENGINE COMPONENTS ──────
-  async function init() {
-    // 1. Load stylesheet
-    loadStylesheet(`${prefix}css/assistant.css`);
-
+  async function loadEngineScripts() {
     // 2. Load API config & Gemini API Integration
-    await loadScript(`${prefix}js/ai/config.js`);
-    await loadScript(`${prefix}js/ai/gemini.js`);
+    await loadScript(`${prefix}js/ai/config.min.js`);
+    await loadScript(`${prefix}js/ai/gemini.min.js`);
 
     // 3. Load all knowledge bases
-    await loadScript(`${prefix}js/knowledge/faq.js`);
-    await loadScript(`${prefix}js/knowledge/courses.js`);
-    await loadScript(`${prefix}js/knowledge/fees.js`);
-    await loadScript(`${prefix}js/knowledge/registration.js`);
-    await loadScript(`${prefix}js/knowledge/contact.js`);
-
-    // 4. Inject Markup & Scan DOM
-    injectAssistantMarkup();
-
-    // 5. Expose dynamic DOM context scanner to global scope
-    window.getWebsiteContext = getWebsiteContext;
+    await loadScript(`${prefix}js/knowledge/faq.min.js`);
+    await loadScript(`${prefix}js/knowledge/courses.min.js`);
+    await loadScript(`${prefix}js/knowledge/fees.min.js`);
+    await loadScript(`${prefix}js/knowledge/registration.min.js`);
+    await loadScript(`${prefix}js/knowledge/contact.min.js`);
 
     // 6. Load UI Controller script
-    await loadScript(`${prefix}js/chat.js`);
+    await loadScript(`${prefix}js/chat.min.js`);
+  }
 
-    // 7. Start Mascot animations and bubblers
+  function init() {
+    // 1. Load stylesheet + paint the mascot/bubble immediately — cheap,
+    // no extra network beyond one CSS file, so the widget never blocks
+    // on the heavier chat engine below.
+    loadStylesheet(`${prefix}css/assistant.min.css`);
+    injectAssistantMarkup();
+
+    // 4. Expose dynamic DOM context scanner to global scope
+    window.getWebsiteContext = getWebsiteContext;
+
+    // 5. Start Mascot animations and bubblers
     startBubbleRotator();
     startBlinkSystem();
     setupNotificationBadge();
+
+    // The Gemini engine, knowledge base, and chat UI (~40KB across 8
+    // requests) aren't needed until the visitor actually opens the chat,
+    // so they're deferred off the critical initial-load path. This runs
+    // once the browser is idle (or after a short fallback delay on
+    // browsers without requestIdleCallback, e.g. Safari) rather than
+    // competing with images/CSS/main.js for bandwidth on first load.
+    const scheduleEngineLoad = window.requestIdleCallback
+      ? (fn) => window.requestIdleCallback(fn, { timeout: 3000 })
+      : (fn) => setTimeout(fn, 1500);
+
+    let engineLoadPromise = null;
+    const startEngineLoad = () => {
+      if (!engineLoadPromise) {
+        engineLoadPromise = loadEngineScripts();
+      }
+      return engineLoadPromise;
+    };
+
+    // Bootstrapper: if the visitor clicks the mascot before the idle-deferred
+    // load has kicked in, load immediately and open the panel once ready,
+    // instead of the click silently doing nothing. chat.js overwrites
+    // window.openNzeruAssistant with the real handler once it loads.
+    window.openNzeruAssistant = function () {
+      startEngineLoad().then(() => {
+        if (typeof window.openNzeruAssistant === 'function') {
+          window.openNzeruAssistant();
+        }
+      });
+    };
+
+    scheduleEngineLoad(startEngineLoad);
   }
 
   // Run on DOM ready

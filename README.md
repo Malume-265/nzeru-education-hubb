@@ -58,6 +58,41 @@ Then open `http://localhost:8000` in your browser. Opening `index.html` directly
 - There is no real backend, authentication, or data persistence beyond the visitor's browser.
 - **Do not treat this as production-ready auth.** Before any real deployment involving actual student/staff data, replace `portal.js` with a real backend (auth provider + database).
 
+## Performance
+
+The site was optimized for fast mobile/desktop loads and smooth scrolling:
+
+- **Images**: every raster image now ships as WebP (was JPG/PNG). Homepage image
+  payload dropped from ~6.7MB to ~1.35MB (~80% smaller). Images below the fold use
+  `loading="lazy"` with explicit `width`/`height` to avoid layout shift; the hero image
+  on each page is preloaded via `<link rel="preload" ... fetchpriority="high">`.
+- **CSS/JS**: `css/style.min.css`, `css/assistant.min.css`, and every `js/*.min.js` are
+  minified builds served in production. The originals (`style.css`, `main.js`, etc.)
+  remain as the source of truth — re-minify after editing them (see below).
+- **Chat assistant**: the Gemini engine, knowledge base, and chat UI (~40KB across
+  8 requests) no longer load on every page visit. The widget shell paints immediately;
+  the heavier engine loads during browser idle time (or instantly on click, whichever
+  comes first) instead of competing with the page's own content for bandwidth.
+- **Scroll smoothness**: removed `background-attachment: fixed` from the hero and
+  popular-courses sections — the single most common cause of scroll jank, especially
+  on mobile. The homepage's premium parallax effect (transform-based, `requestAnimationFrame`,
+  passive scroll listener) was already implemented correctly and untouched.
+- Fixed a broken image reference (`contact-student.png`, which never existed) that was
+  causing a guaranteed failed request on every page load.
+
+**If you edit `css/style.css`, `css/assistant.css`, or any `js/*.js` file**, re-minify
+before deploying:
+
+```bash
+npm install -g clean-css-cli terser
+cleancss -o css/style.min.css css/style.css
+cleancss -o css/assistant.min.css css/assistant.css
+terser js/main.js -c -m --comments false -o js/main.min.js
+terser js/portal.js -c -m --comments false -o js/portal.min.js
+terser js/assistant.js -c -m --comments false -o js/assistant.min.js
+terser js/chat.js -c -m --comments false -o js/chat.min.js
+```
+
 ## Image Compression Script (optional)
 
 `scripts/compress_images.py` converts a fixed list of large source images to WebP. Requires Python and Pillow:

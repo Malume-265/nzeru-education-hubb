@@ -610,8 +610,8 @@ button { cursor: pointer; font-family: inherit; }
   justify-content: flex-start;
   text-align: left;
   background-color: #2a0f5d;
-  background-image: linear-gradient(100deg, rgba(91, 33, 182, 0.42) 0%, rgba(124, 58, 237, 0.28) 45%, rgba(168, 85, 247, 0.16) 100%), url('../assets/images/Hero%20bg.jpg');
-  background-attachment: fixed;
+  background-image: linear-gradient(100deg, rgba(91, 33, 182, 0.42) 0%, rgba(124, 58, 237, 0.28) 45%, rgba(168, 85, 247, 0.16) 100%), url('../assets/images/Hero%20bg.webp');
+  background-attachment: scroll;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1999,7 +1999,7 @@ button { cursor: pointer; font-family: inherit; }
   display: flex;
   gap: 20px;
   align-items: stretch;
-  background: #e9e9ee00 url("../assets/images/Popula strip.jpg") center center / cover no-repeat;
+  background: #e9e9ee00 url("../assets/images/Popula strip.webp") center center / cover no-repeat;
   position: relative;
   border-radius: 30px;
   padding: 18px;
@@ -2066,7 +2066,7 @@ button { cursor: pointer; font-family: inherit; }
   .nz-popular-inner { max-width: none; margin: 0; padding: 0 18px; width: 100%; }
   .nz-popular-card { border-radius: 30px; padding: 20px; }
   .nz-popular-left { border-radius: 24px; padding: 32px 28px; }
-  .nz-popular-card { background-attachment: fixed; background-position: center center; background-size: cover; }
+  .nz-popular-card { background-attachment: scroll; background-position: center center; background-size: cover; }
 }
 
 
@@ -2227,8 +2227,7 @@ button { cursor: pointer; font-family: inherit; }
 .contact-section {
   padding: 80px 0;
   background:
-    linear-gradient(100deg, rgba(91, 33, 182, 0.96) 0%, rgba(124, 58, 237, 0.91) 55%, rgba(168, 85, 247, 0.22) 100%),
-    url('../assets/images/contact-student.png');
+    linear-gradient(100deg, rgba(91, 33, 182, 0.96) 0%, rgba(124, 58, 237, 0.91) 55%, rgba(168, 85, 247, 0.22) 100%);
   background-size: cover;
   background-position: center;
   color: #fff;
@@ -2664,10 +2663,10 @@ button { cursor: pointer; font-family: inherit; }
   background-image: url('../assets/images/about top banner bg.webp');
 }
 .msce-hero .hero-parallax-bg {
-  background-image: url('../assets/images/Hero  bg (3).jpg');
+  background-image: url('../assets/images/Hero  bg (3).webp');
 }
 .prof-hero .hero-parallax-bg {
-  background-image: url('../assets/images/Hero  bg (4).jpg');
+  background-image: url('../assets/images/Hero  bg (4).webp');
 }
 
 .premium-hero .hero-overlay {
@@ -2904,7 +2903,7 @@ button { cursor: pointer; font-family: inherit; }
   width: 100%;
   height: 100%;
   background-color: #130924;
-  background-image: linear-gradient(135deg, rgba(30, 9, 80, 0.88) 0%, rgba(15, 5, 40, 0.94) 100%), url('../assets/images/Hero  bg (3).jpg');
+  background-image: linear-gradient(135deg, rgba(30, 9, 80, 0.88) 0%, rgba(15, 5, 40, 0.94) 100%), url('../assets/images/Hero  bg (3).webp');
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3659,10 +3658,10 @@ button { cursor: pointer; font-family: inherit; }
   pointer-events: none;
 }
 .choice-banner-school {
-  background-image: linear-gradient(135deg, rgba(106, 62, 207, 0.25), rgba(35, 3, 64, 0.45)), url('../assets/images/msce-classes-banner.png');
+  background-image: linear-gradient(135deg, rgba(106, 62, 207, 0.25), rgba(35, 3, 64, 0.45)), url('../assets/images/msce-classes-banner.webp');
 }
 .choice-banner-development {
-  background-image: linear-gradient(135deg, rgba(138, 94, 255, 0.24), rgba(35, 3, 64, 0.44)), url('../assets/images/professional-dev-banner.png');
+  background-image: linear-gradient(135deg, rgba(138, 94, 255, 0.24), rgba(35, 3, 64, 0.44)), url('../assets/images/professional-dev-banner.webp');
 }
 .choice-banner-pill {
   position: relative;
