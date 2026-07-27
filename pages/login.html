@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Sign Up | NZERU Education Hub</title>
+  <meta name="description" content="Sign in or create your NZERU Education Hub account to access your courses, track progress, and learn anytime, anywhere.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.min.css">
+  <style>
+    /* ── Auth Page Styles ──────────────────────────────────────── */
+    :root {
+      --auth-purple: #6d28d9;
+      --auth-purple-dark: #4c0f8c;
+      --auth-purple-light: #ede9fe;
+      --auth-white: #ffffff;
+      --auth-ink: #1e1b2e;
+      --auth-muted: #6b7280;
+      --auth-border: rgba(109, 40, 217, 0.15);
+      --auth-error: #ef4444;
+      --auth-success: #10b981;
+      --auth-radius: 18px;
+      --auth-shadow: 0 24px 80px rgba(76, 15, 140, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body.auth-page {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #f5f3ff;
+      overflow-x: hidden;
+    }
+
+    /* ── Auth Layout ── */
+    .auth-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      align-items: center;
+    }
+
+    /* ── Left Panel (Branding) ── */
+    .auth-brand-panel {
+      background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.22)), url("../assets/images/login.webp") center/cover no-repeat;
+      background-color: #4c0f8c;
+      background-blend-mode: overlay;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-brand-panel::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -80px;
+      width: 420px; height: 420px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .auth-brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -60px;
+      width: 340px; height: 340px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .auth-brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 56px;
+      text-decoration: none;
+    }
+    .auth-brand-logo img {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+    }
+    .auth-brand-logo span {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    .auth-panel-headline {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.18;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .auth-panel-headline span { color: #c4b5fd; }
+    .auth-panel-desc {
+      font-size: 15px;
+      color: rgba(255,255,255,0.78);
+      line-height: 1.65;
+      max-width: 340px;
+      margin-bottom: 36px;
+      position: relative;
+    }
+    .auth-features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+    .auth-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .auth-feature-icon {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    /* ── Right Panel (Form) ── */
+    .auth-form-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 26px;
+      background: #ffffff;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    /* ── Tabs ── */
+    .auth-tabs {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 3px;
+      margin-bottom: 24px;
+      gap: 3px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: var(--auth-purple);
+      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.12);
+    }
+    .auth-tab-btn:hover:not(.active) {
+      color: #374151;
+    }
+
+    /* ── Form Heading ── */
+    .auth-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--auth-ink);
+      margin-bottom: 4px;
+      letter-spacing: -0.4px;
+    }
+    .auth-subheading {
+      font-size: 13px;
+      color: var(--auth-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* ── Form Panels ── */
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    /* ── Input Groups ── */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--auth-ink);
+      margin-bottom: 7px;
+    }
+    .form-input-wrap {
+      position: relative;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 40px 12px 16px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: var(--auth-ink);
+      background: #fafafa;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+    .form-input::placeholder { color: #9ca3af; }
+    .form-input:focus {
+      border-color: var(--auth-purple);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.08);
+    }
+    .form-input.error { border-color: var(--auth-error); }
+    .form-input-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      color: #9ca3af;
+      font-size: 16px;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--auth-purple); }
+
+    .form-error-text {
+      font-size: 12px;
+      color: var(--auth-error);
+      margin-top: 5px;
+      display: none;
+    }
+    .form-error-text.show { display: block; }
+
+    /* ── Name Row ── */
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ── Role Select ── */
+    .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: var(--auth-ink);
+      background: #fafafa;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .form-select:focus { border-color: var(--auth-purple); }
+
+    /* ── Password Strength ── */
+    .password-strength {
+      margin-top: 8px;
+      display: none;
+    }
+    .password-strength.show { display: block; }
+    .strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s ease, background 0.3s ease;
+      width: 0%;
+    }
+    .strength-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+    }
+
+    /* ── Forgot Password ── */
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 13px;
+      color: var(--auth-purple);
+      font-weight: 500;
+      text-decoration: none;
+      margin-top: -10px;
+      margin-bottom: 20px;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* ── Remember Me ── */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--auth-purple);
+      cursor: pointer;
+    }
+    .remember-row label {
+      font-size: 13px;
+      color: var(--auth-muted);
+      cursor: pointer;
+    }
+
+    /* ── Terms Checkbox ── */
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .terms-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--auth-purple);
+      cursor: pointer;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .terms-row label {
+      font-size: 12px;
+      color: var(--auth-muted);
+      line-height: 1.6;
+    }
+    .terms-row a {
+      color: var(--auth-purple);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .terms-row a:hover { text-decoration: underline; }
+
+    /* ── Submit Button ── */
+    .auth-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #6d28d9, #4c0f8c);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
+      box-shadow: 0 6px 20px rgba(109, 40, 217, 0.35);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+    }
+    .auth-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(109, 40, 217, 0.45);
+    }
+    .auth-btn:active:not(:disabled) { transform: translateY(0); }
+    .auth-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .auth-btn .btn-spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .auth-btn.loading .btn-spinner { display: block; }
+    .auth-btn.loading .btn-text { display: none; }
+
+    /* ── Divider ── */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e5e7eb;
+    }
+    .auth-divider span {
+      font-size: 12px;
+      color: #9ca3af;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ── Google Button ── */
+    .google-btn {
+      width: 100%;
+      padding: 10px;
+      background: #fff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .google-btn:hover {
+      border-color: #d1d5db;
+      background: #fafafa;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .google-icon {
+      width: 20px; height: 20px;
+    }
+
+    /* ── Alert Banner ── */
+    .auth-alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.5;
+    }
+    .auth-alert.show { display: flex; }
+    .auth-alert.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .auth-alert.success {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .auth-alert.info {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* ── Forgot Password Modal ── */
+    .reset-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .reset-modal-overlay.show { display: flex; }
+    .reset-modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.18);
+    }
+    .reset-modal h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--auth-ink);
+      margin-bottom: 8px;
+    }
+    .reset-modal p {
+      font-size: 14px;
+      color: var(--auth-muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .reset-modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      background: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: #f9fafb; }
+    .btn-reset {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6d28d9, #4c0f8c);
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-reset:hover { opacity: 0.9; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .auth-card { animation: slideIn 0.4s ease; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .auth-container { grid-template-columns: 1fr; }
+      .auth-brand-panel { display: none; }
+      .auth-form-panel {
+        padding: 36px 24px;
+        justify-content: flex-start;
+        padding-top: 60px;
+      }
+      .auth-card { max-width: 100%; }
+      .name-row { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* ── Hide navbar & chatbot on auth page ── */
+    body.auth-page .site-header,
+    body.auth-page header {
+      display: none !important;
+    }
+    /* Remove the padding-top that compensates for the fixed header */
+    body.auth-page .site-header ~ main {
+      padding-top: 0 !important;
+    }
+  </style>
+</head>
+<body class="auth-page">
+
+
+
+  
+  <div class="auth-container">
+
+    
+    <div class="auth-brand-panel">
+      <a class="auth-brand-logo" href="../index.html">
+        <img src="../assets/images/Logo.webp" alt="NZERU logo">
+        <span>NZERU Education Hub</span>
+      </a>
+      <h1 class="auth-panel-headline">
+        Unlock Your<br>
+        <span>Learning Journey</span><br>
+        Today
+      </h1>
+      <p class="auth-panel-desc">
+        Join thousands of students across Malawi who are advancing their careers through expert-led online education.
+      </p>
+        <div class="auth-features">
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon"><i data-lucide="book-open" style="width:18px;height:18px;color:#fff;"></i></div>
+          <span>MSCE, IGCSE &amp; Professional courses</span>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon"><i data-lucide="graduation-cap" style="width:18px;height:18px;color:#fff;"></i></div>
+          <span>Expert instructors &amp; live sessions</span>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon"><i data-lucide="smartphone" style="width:18px;height:18px;color:#fff;"></i></div>
+          <span>Learn anytime, anywhere in Malawi</span>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon"><i data-lucide="trophy" style="width:18px;height:18px;color:#fff;"></i></div>
+          <span>Earn certificates &amp; track progress</span>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="auth-form-panel">
+      <div class="auth-card">
+
+        
+        <div class="auth-alert" id="authAlert" role="alert"></div>
+
+        
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab-btn active" id="loginTabBtn" role="tab" aria-selected="true" aria-controls="loginPanel" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab-btn" id="signupTabBtn" role="tab" aria-selected="false" aria-controls="signupPanel" onclick="switchTab('signup')">Create Account</button>
+        </div>
+
+        
+        <div class="auth-panel active" id="loginPanel" role="tabpanel" aria-labelledby="loginTabBtn">
+          <h2 class="auth-heading">Welcome back! <i data-lucide="hand" style="width:22px;height:22px;vertical-align:middle;"></i></h2>
+          <p class="auth-subheading">Sign in to continue your learning journey.</p>
+
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Email Address</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="email" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+                <span class="form-input-icon"><i data-lucide="mail" style="width:16px;height:16px;"></i></span>
+              </div>
+              <span class="form-error-text" id="loginEmailErr"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Password</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="password" id="loginPassword" name="password" placeholder="Your password" autocomplete="current-password" required>
+                <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('loginPassword', this)"><i data-lucide="eye-off" style="width:16px;height:16px;"></i></button>
+              </div>
+              <span class="form-error-text" id="loginPasswordErr"></span>
+            </div>
+
+            <button type="button" class="forgot-link" id="forgotPasswordBtn" onclick="openResetModal()">Forgot your password?</button>
+
+            <div class="remember-row">
+              <input type="checkbox" id="rememberMe" name="rememberMe">
+              <label for="rememberMe">Keep me signed in</label>
+            </div>
+
+            <button type="submit" class="auth-btn" id="loginBtn">
+              <span class="btn-text">Sign In</span>
+              <div class="btn-spinner"></div>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>or continue with</span></div>
+
+          <button class="google-btn" id="googleLoginBtn" onclick="signInWithGoogle()">
+            <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign in with Google
+          </button>
+        </div>
+
+        
+        <div class="auth-panel" id="signupPanel" role="tabpanel" aria-labelledby="signupTabBtn">
+          <h2 class="auth-heading">Join NZERU <i data-lucide="graduation-cap" style="width:22px;height:22px;vertical-align:middle;"></i></h2>
+          <p class="auth-subheading">Create your free account and start learning today.</p>
+
+          <form id="signupForm" novalidate>
+            <div class="name-row">
+              <div class="form-group">
+                <label class="form-label" for="firstName">First Name</label>
+                <div class="form-input-wrap">
+                  <input class="form-input" type="text" id="firstName" name="firstName" placeholder="John" autocomplete="given-name" required>
+                </div>
+                <span class="form-error-text" id="firstNameErr"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="lastName">Last Name</label>
+                <div class="form-input-wrap">
+                  <input class="form-input" type="text" id="lastName" name="lastName" placeholder="Banda" autocomplete="family-name" required>
+                </div>
+                <span class="form-error-text" id="lastNameErr"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signupEmail">Email Address</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="email" id="signupEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+                <span class="form-input-icon"><i data-lucide="mail" style="width:16px;height:16px;"></i></span>
+              </div>
+              <span class="form-error-text" id="signupEmailErr"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number (optional)</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="tel" id="phone" name="phone" placeholder="+265 9XX XXX XXX" autocomplete="tel">
+                <span class="form-input-icon"><i data-lucide="phone" style="width:16px;height:16px;"></i></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="role">I am a</label>
+              <select class="form-select" id="role" name="role">
+                <option value="student">Student</option>
+                <option value="professional">Working Professional</option>
+                <option value="teacher">Teacher / Instructor</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="studentProgrammeGroup" style="display:none;">
+              <label class="form-label" for="studentProgrammeType">Programme Type</label>
+              <select class="form-select" id="studentProgrammeType" name="studentProgrammeType">
+                <option value="">Select Programme</option>
+                <option value="MSCE">MSCE</option>
+                <option value="IGSCE">IGSCE</option>
+                <option value="Professional Training">Professional Training</option>
+              </select>
+              <span class="form-error-text" id="studentProgrammeTypeErr"></span>
+            </div>
+
+            <div class="form-group" id="studentProgrammeSelectionGroup" style="display:none;">
+              <label class="form-label" for="studentProgrammeSelection">Select Class</label>
+              <select class="form-select" id="studentProgrammeSelection" name="studentProgrammeSelection">
+                <option value="">Loading...</option>
+              </select>
+              <span class="form-error-text" id="studentProgrammeSelectionErr"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signupPassword">Password</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="password" id="signupPassword" name="password" placeholder="Create a strong password" autocomplete="new-password" required>
+                <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('signupPassword', this)"><i data-lucide="eye-off" style="width:16px;height:16px;"></i></button>
+              </div>
+              <div class="password-strength" id="strengthIndicator">
+                <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                <span class="strength-text" id="strengthText">Too weak</span>
+              </div>
+              <span class="form-error-text" id="signupPasswordErr"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm Password</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required>
+                <button type="button" class="toggle-password" aria-label="Toggle password" onclick="togglePassword('confirmPassword', this)"><i data-lucide="eye-off" style="width:16px;height:16px;"></i></button>
+              </div>
+              <span class="form-error-text" id="confirmPasswordErr"></span>
+            </div>
+
+            <div class="terms-row">
+              <input type="checkbox" id="termsCheck" name="terms" required>
+              <label for="termsCheck">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of NZERU Education Hub.</label>
+            </div>
+
+            <button type="submit" class="auth-btn" id="signupBtn">
+              <span class="btn-text">Create Account</span>
+              <div class="btn-spinner"></div>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>or continue with</span></div>
+
+          <button class="google-btn" id="googleSignupBtn" onclick="signInWithGoogle()">
+            <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign up with Google
+          </button>
+        </div>
+        
+
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="reset-modal-overlay" id="resetModalOverlay" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="reset-modal">
+      <h3 id="resetModalTitle">Reset Your Password</h3>
+      <p>Enter your email address and we'll send you a link to reset your password.</p>
+      <div class="form-group">
+        <label class="form-label" for="resetEmail">Email Address</label>
+        <div class="form-input-wrap">
+          <input class="form-input" type="email" id="resetEmail" placeholder="you@example.com">
+          <span class="form-input-icon"><i data-lucide="mail" style="width:16px;height:16px;"></i></span>
+        </div>
+        <span class="form-error-text" id="resetEmailErr"></span>
+      </div>
+      <div class="auth-alert" id="resetAlert"></div>
+      <div class="reset-modal-actions">
+        <button class="btn-cancel" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-reset" id="resetBtn" onclick="sendPasswordReset()">Send Link</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  
+  <script src="../js/shared/firebase-config.js"></script>
+  <script src="../js/shared/account-guard.js"></script>
+  <script src="../js/shared/api.js"></script>
+  <script src="../js/shared/utils.js"></script>
+  <script src="../js/shared/role-manager.js"></script>
+  <script src="../js/shared/auth.js"></script>
+  <script src="../js/shared/permissions.js"></script>
+  <script src="../js/shared/dashboard-router.js"></script>
+  <script src="../js/shared/notifications.js"></script>
+
+  
+  <script src="../js/main.js"></script>
+
+  <script>
+    const AUTH_PERSISTENCE_KEY = 'nzeru_auth_persist_choice';
+    const AUTH_LOGOUT_GUARD_KEY = 'nzeru_auth_logout_guard';
+
+    function setAuthPersistenceChoice(rememberMe) {
+      const choice = rememberMe ? 'local' : 'session';
+      try {
+        localStorage.setItem(AUTH_PERSISTENCE_KEY, choice);
+        sessionStorage.setItem(AUTH_PERSISTENCE_KEY, choice);
+      } catch (_) {}
+    }
+
+    function clearAuthLogoutGuard() {
+      try {
+        localStorage.removeItem(AUTH_LOGOUT_GUARD_KEY);
+        sessionStorage.removeItem(AUTH_LOGOUT_GUARD_KEY);
+      } catch (_) {}
+    }
+
+    function markAuthLogout() {
+      try {
+        localStorage.setItem(AUTH_LOGOUT_GUARD_KEY, '1');
+        sessionStorage.setItem(AUTH_LOGOUT_GUARD_KEY, '1');
+      } catch (_) {}
+    }
+
+    function shouldAutoRedirectAfterAuth(user) {
+      if (!user) return false;
+      const guard = localStorage.getItem(AUTH_LOGOUT_GUARD_KEY) || sessionStorage.getItem(AUTH_LOGOUT_GUARD_KEY);
+      if (guard === '1') {
+        clearAuthLogoutGuard();
+        return false;
+      }
+      const choice = localStorage.getItem(AUTH_PERSISTENCE_KEY) || sessionStorage.getItem(AUTH_PERSISTENCE_KEY);
+      return choice === 'local';
+    }
+
+    function redirectToRoleDashboard() {
+      NzeruRouter.redirectToRoleDashboard();
+    }
+
+    /* ── Tab Switching ── */
+    function switchTab(tab) {
+      const loginPanel  = document.getElementById('loginPanel');
+      const signupPanel = document.getElementById('signupPanel');
+      const loginBtn    = document.getElementById('loginTabBtn');
+      const signupBtn   = document.getElementById('signupTabBtn');
+      clearAlert();
+      if (tab === 'login') {
+        loginPanel.classList.add('active');
+        signupPanel.classList.remove('active');
+        loginBtn.classList.add('active');
+        loginBtn.setAttribute('aria-selected', 'true');
+        signupBtn.classList.remove('active');
+        signupBtn.setAttribute('aria-selected', 'false');
+      } else {
+        signupPanel.classList.add('active');
+        loginPanel.classList.remove('active');
+        signupBtn.classList.add('active');
+        signupBtn.setAttribute('aria-selected', 'true');
+        loginBtn.classList.remove('active');
+        loginBtn.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    const __params = new URLSearchParams(location.search);
+    if (__params.get('tab') === 'signup') switchTab('signup');
+
+    /* ── Alert Helpers ── */
+    function showAlert(type, msg) {
+      const el = document.getElementById('authAlert');
+      el.className = 'auth-alert show ' + type;
+      var iconMap = { error: 'alert-triangle', success: 'check-circle', info: 'info' };
+      var icon = iconMap[type] || 'info';
+      el.innerHTML = '<i data-lucide="' + icon + '" style="width:16px;height:16px;flex-shrink:0;"></i> ' + msg;
+      lucide.createIcons({ nodes: [el] });
+    }
+    function clearAlert() {
+      const el = document.getElementById('authAlert');
+      el.className = 'auth-alert';
+      el.innerHTML = '';
+    }
+
+    /* ── Toggle Password Visibility ── */
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i data-lucide="eye" style="width:16px;height:16px;"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i data-lucide="eye-off" style="width:16px;height:16px;"></i>';
+      }
+      lucide.createIcons({ nodes: [btn] });
+    }
+
+    /* ── Password Strength ── */
+    document.getElementById('role')?.addEventListener('change', showStudentRegistrationFields);
+    document.getElementById('studentProgrammeType')?.addEventListener('change', function () {
+      populateStudentRegistrationSelection(this.value);
+    });
+
+    showStudentRegistrationFields();
+    loadStudentRegistrationOptions().catch(() => {});
+
+    document.getElementById('signupPassword').addEventListener('input', function () {
+      const val = this.value;
+      const indicator = document.getElementById('strengthIndicator');
+      const fill = document.getElementById('strengthFill');
+      const text = document.getElementById('strengthText');
+      if (!val) { indicator.classList.remove('show'); return; }
+      indicator.classList.add('show');
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { pct: '20%', color: '#ef4444', label: 'Too weak' },
+        { pct: '40%', color: '#f97316', label: 'Weak' },
+        { pct: '65%', color: '#eab308', label: 'Fair' },
+        { pct: '85%', color: '#22c55e', label: 'Good' },
+        { pct: '100%', color: '#10b981', label: 'Strong' },
+      ];
+      const level = levels[score] || levels[0];
+      fill.style.width = level.pct;
+      fill.style.background = level.color;
+      text.textContent = level.label;
+      text.style.color = level.color;
+    });
+
+    /* ── Field Validation Helpers ── */
+    function showFieldErr(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.add('show'); }
+    }
+    function clearFieldErrs() {
+      document.querySelectorAll('.form-error-text').forEach(e => { e.textContent = ''; e.classList.remove('show'); });
+      document.querySelectorAll('.form-input, .form-select').forEach(e => e.classList.remove('error'));
+    }
+
+    function normalizeSignupName(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    let signupInProgress = false;
+
+    function normalizeSignupEmail(value) {
+      return String(value || '').trim().toLowerCase();
+    }
+
+    function logRegistrationStage(stage, detail) {
+      console.info(`[NZERU] signup:${stage}`, detail || {});
+    }
+
+    let studentRegistrationOptionsCache = { classes: [], trainings: [] };
+
+    function showStudentRegistrationFields() {
+      const role = document.getElementById('role')?.value || 'student';
+      const isStudent = role === 'student';
+      const programmeGroup = document.getElementById('studentProgrammeGroup');
+      const selectionGroup = document.getElementById('studentProgrammeSelectionGroup');
+      if (programmeGroup) programmeGroup.style.display = isStudent ? 'block' : 'none';
+      if (selectionGroup) selectionGroup.style.display = isStudent ? 'block' : 'none';
+      if (!isStudent) {
+        const programmeSelect = document.getElementById('studentProgrammeType');
+        const selectionSelect = document.getElementById('studentProgrammeSelection');
+        if (programmeSelect) programmeSelect.value = '';
+        if (selectionSelect) selectionSelect.value = '';
+      }
+    }
+
+    async function loadStudentRegistrationOptions() {
+      if (!db || typeof db.collection !== 'function') return;
+      try {
+        const classesRef = db.collection('classes');
+        const classesSnap = await classesRef.get().catch(() => ({ empty: true, docs: [] }));
+
+        let classDocuments = [];
+        if (classesSnap && !classesSnap.empty) {
+          classDocuments = classesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        } else {
+          const seededDefaults = [
+            { id: 'form1', name: 'Form 1', programme: 'MSCE', type: 'MSCE' },
+            { id: 'form2', name: 'Form 2', programme: 'MSCE', type: 'MSCE' },
+            { id: 'form3', name: 'Form 3', programme: 'MSCE', type: 'MSCE' },
+            { id: 'form4', name: 'Form 4', programme: 'MSCE', type: 'MSCE' },
+            { id: 'grade7', name: 'Grade 7', programme: 'IGSCE', type: 'IGSCE' },
+            { id: 'grade8', name: 'Grade 8', programme: 'IGSCE', type: 'IGSCE' },
+            { id: 'grade9', name: 'Grade 9', programme: 'IGSCE', type: 'IGSCE' }
+          ];
+          await Promise.all(seededDefaults.map((item) => classesRef.doc(item.id).set({
+            ...item,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {})));
+          classDocuments = seededDefaults;
+        }
+
+        studentRegistrationOptionsCache.classes = classDocuments;
+        // Use NzeruAPI.getTrainings() so live Firestore data is merged with defaults
+        studentRegistrationOptionsCache.trainings = (typeof NzeruAPI !== 'undefined')
+          ? await NzeruAPI.getTrainings().catch(() => [])
+          : [];
+      } catch (error) {
+        console.warn('[NZERU] Could not load student registration options from Firestore.', error);
+        studentRegistrationOptionsCache = { classes: [], trainings: [] };
+      }
+
+      populateStudentRegistrationSelection(document.getElementById('studentProgrammeType')?.value || '');
+    }
+
+    function populateStudentRegistrationSelection(programmeType) {
+      const selectionSelect = document.getElementById('studentProgrammeSelection');
+      const selectionLabel = selectionSelect?.closest('.form-group')?.querySelector('label');
+      if (!selectionSelect) return;
+
+      const normalizedProgramme = String(programmeType || '').trim();
+      let options = [];
+
+      if (normalizedProgramme === 'MSCE') {
+        options = studentRegistrationOptionsCache.classes.filter((item) => {
+          const programmeText = String(item.programme || item.type || item.category || '').toLowerCase();
+          const nameText = String(item.name || item.className || item.id || '').toLowerCase();
+          const idText = String(item.id || '').toLowerCase();
+          return programmeText.includes('msce') || nameText.includes('form') || idText.includes('form') || programmeText.includes('secondary');
+        });
+        if (selectionLabel) selectionLabel.textContent = 'Select Class';
+      } else if (normalizedProgramme === 'IGSCE') {
+        options = studentRegistrationOptionsCache.classes.filter((item) => {
+          const programmeText = String(item.programme || item.type || item.category || '').toLowerCase();
+          const nameText = String(item.name || item.className || item.id || '').toLowerCase();
+          const idText = String(item.id || '').toLowerCase();
+          return programmeText.includes('igsce') || nameText.includes('grade') || idText.includes('grade') || programmeText.includes('cambridge');
+        });
+        if (selectionLabel) selectionLabel.textContent = 'Select Class';
+      } else if (normalizedProgramme === 'Professional Training') {
+        options = studentRegistrationOptionsCache.trainings.map((item) => ({ id: item.trainingId || item.id || item.slug || '', name: item.title || item.name || item.trainingId || item.id || 'Course' }));
+        if (selectionLabel) selectionLabel.textContent = 'Select Course';
+      }
+
+      selectionSelect.innerHTML = '';
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = normalizedProgramme === 'Professional Training' ? 'Select Course' : 'Select Class';
+      selectionSelect.appendChild(placeholderOption);
+
+      options.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.id || '';
+        option.textContent = item.name || item.id || 'Option';
+        selectionSelect.appendChild(option);
+      });
+
+      if (options.length === 0 && studentRegistrationOptionsCache.classes.length > 0) {
+        studentRegistrationOptionsCache.classes.forEach((item) => {
+          const fallbackOption = document.createElement('option');
+          fallbackOption.value = item.id || '';
+          fallbackOption.textContent = item.name || item.id || 'Option';
+          selectionSelect.appendChild(fallbackOption);
+        });
+      }
+
+      if (options.length === 0) {
+        const emptyOption = document.createElement('option');
+        emptyOption.value = '';
+        emptyOption.textContent = normalizedProgramme === 'Professional Training' ? 'No courses available yet' : 'No classes available yet';
+        selectionSelect.appendChild(emptyOption);
+      }
+    }
+
+    async function ensureStudentRegistrationFields(user, fallback = {}) {
+      if (!user || !db || typeof db.collection !== 'function') return null;
+      const userRef = db.collection('users').doc(user.uid);
+      const userSnap = await userRef.get().catch(() => null);
+      const profile = userSnap && userSnap.exists ? userSnap.data() || {} : {};
+      if (normalizeNzeruRole(profile.role || fallback.role || 'student') !== 'student') return null;
+
+      const existingProgrammeType = String(profile.programmeType || profile.programme || fallback.programmeType || '').trim();
+      const resolvedProgrammeType = existingProgrammeType || 'MSCE';
+      const resolvedProgrammeId = profile.programmeId || fallback.programmeId || (resolvedProgrammeType === 'IGSCE' ? 'igsce' : resolvedProgrammeType === 'Professional Training' ? 'professional-training' : 'msce');
+      const existingClassId = String(profile.classId || (Array.isArray(profile.classIds) ? profile.classIds[0] : '') || '').trim();
+      const resolvedClassId = existingClassId || fallback.classId || 'unassigned';
+
+      const payload = {
+        programmeType: resolvedProgrammeType,
+        programmeId: resolvedProgrammeId,
+        classId: resolvedClassId,
+        classIds: resolvedClassId && resolvedClassId !== 'unassigned' ? [resolvedClassId] : [],
+        applicationStatus: profile.applicationStatus || fallback.applicationStatus || 'pending',
+        status: profile.status || fallback.status || 'pending',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      await userRef.set(payload, { merge: true }).catch(() => {});
+      const studentDocId = normalizeEmail(profile.email || user.email || '');
+      if (studentDocId) {
+        await db.collection('students').doc(studentDocId).set({
+          uid: user.uid,
+          email: studentDocId,
+          name: profile.name || user.displayName || user.email || 'Student',
+          role: 'student',
+          ...payload
+        }, { merge: true }).catch(() => {});
+      }
+
+      return payload;
+    }
+
+    function getDisplayableError(error, fallback = 'Registration failed.') {
+      const code = error && error.code ? error.code : '';
+      const message = error && error.message ? error.message : '';
+      const friendly = friendlyFirebaseError(code);
+      const base = friendly || fallback;
+      if (code && message && message !== base) {
+        return `${base} (${code}) - ${message}`;
+      }
+      if (code) {
+        return `${base} (${code})`;
+      }
+      if (message) {
+        return `${base}: ${message}`;
+      }
+      return base;
+    }
+
+    /* ── Login Form ── */
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearFieldErrs();
+      clearAlert();
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      let valid = true;
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFieldErr('loginEmailErr', 'Please enter a valid email address.');
+        document.getElementById('loginEmail').classList.add('error');
+        valid = false;
+      }
+      if (!password) {
+        showFieldErr('loginPasswordErr', 'Password is required.');
+        document.getElementById('loginPassword').classList.add('error');
+        valid = false;
+      }
+      if (!valid) return;
+      const btn = document.getElementById('loginBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      try {
+        const rememberMe = document.getElementById('rememberMe').checked;
+        const persist = rememberMe
+          ? firebase.auth.Auth.Persistence.LOCAL
+          : firebase.auth.Auth.Persistence.SESSION;
+        setAuthPersistenceChoice(rememberMe);
+        clearAuthLogoutGuard();
+        await firebase.auth().setPersistence(persist);
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+
+        // Check account status before allowing access
+        const uid = cred.user.uid;
+        const [userSnap, tombSnap] = await Promise.all([
+          firebase.firestore().collection('users').doc(uid).get().catch(() => null),
+          firebase.firestore().collection('deletedUsers').doc(uid).get().catch(() => null)
+        ]);
+
+        if (tombSnap && tombSnap.exists) {
+          await firebase.auth().signOut();
+          btn.classList.remove('loading');
+          btn.disabled = false;
+          showAlert('error', 'This account was previously removed. Please use the signup form with the same email to re-register.');
+          return;
+        }
+
+        if (userSnap && userSnap.exists) {
+          const rawStatus = String(userSnap.data().status || '').toLowerCase();
+          const normalizedStatus = (typeof NzeruAccountGuard !== 'undefined' && NzeruAccountGuard.normalize)
+            ? NzeruAccountGuard.normalize(rawStatus)
+            : rawStatus;
+          if (normalizedStatus === 'suspended' || normalizedStatus === 'disabled') {
+            await firebase.auth().signOut();
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            window.location.href = '../pages/account-suspended.html?reason=' + encodeURIComponent(normalizedStatus);
+            return;
+          }
+          if (normalizedStatus === 'deleted') {
+            await firebase.auth().signOut();
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            showAlert('error', 'This account was previously removed. Please use the signup form with the same email to re-register.');
+            return;
+          }
+          if (normalizedStatus === 'rejected') {
+            await firebase.auth().signOut();
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            window.location.href = '../pages/account-rejected.html?reason=rejected';
+            return;
+          }
+        }
+
+        showAlert('success', 'Signed in successfully! Checking your account status…');
+        setTimeout(() => { redirectToRoleDashboard(); }, 1200);
+      } catch (err) {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        showAlert('error', friendlyFirebaseError(err.code));
+      }
+    });
+
+    /* ── Signup Form ── */
+    document.getElementById('signupForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearFieldErrs();
+      clearAlert();
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const normalizedEmail = normalizeSignupEmail(email);
+      const phone = document.getElementById('phone').value.trim();
+      const selectedRole = document.getElementById('role').value;
+      const password = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      const terms = document.getElementById('termsCheck').checked;
+      const fullName = `${firstName} ${lastName}`.trim();
+      const normalizedFullName = normalizeSignupName(fullName);
+      const programmeType = document.getElementById('studentProgrammeType')?.value || '';
+      const selectedProgrammeOption = document.getElementById('studentProgrammeSelection')?.value || '';
+      let valid = true;
+
+      if (!firstName) { showFieldErr('firstNameErr', 'First name is required.'); valid = false; }
+      if (!lastName) { showFieldErr('lastNameErr', 'Last name is required.'); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFieldErr('signupEmailErr', 'Please enter a valid email address.'); valid = false;
+      }
+      if (password.length < 8) {
+        showFieldErr('signupPasswordErr', 'Password must be at least 8 characters.'); valid = false;
+      }
+      if (password !== confirm) {
+        showFieldErr('confirmPasswordErr', 'Passwords do not match.'); valid = false;
+      }
+      if (!terms) {
+        showAlert('error', 'Please accept the Terms of Service to continue.');
+        valid = false;
+      }
+      if (selectedRole === 'student') {
+        if (!programmeType) {
+          showFieldErr('studentProgrammeTypeErr', 'Please select your programme.');
+          valid = false;
+        }
+        if (!selectedProgrammeOption) {
+          showFieldErr('studentProgrammeSelectionErr', 'Please select your class.');
+          valid = false;
+        }
+      }
+      if (!valid) return;
+
+      const btn = document.getElementById('signupBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      signupInProgress = true;
+
+      const role = selectedRole === 'teacher' ? 'teacher' : (selectedRole === 'professional' ? 'professional' : 'student');
+      let authUser = null;
+      let createdNewAuthUser = false;
+      let teacherRecord = null;
+      let teacherDocId = null;
+
+      try {
+        logRegistrationStage('form-validation', { role, normalizedEmail, fullName });
+
+        try {
+          const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+          authUser = cred.user;
+          createdNewAuthUser = true;
+          logRegistrationStage('auth-created', { uid: authUser.uid, role });
+        } catch (err) {
+          if (err.code === 'auth/email-already-in-use') {
+            logRegistrationStage('auth-existing-account', { email: normalizedEmail, code: err.code });
+            await firebase.auth().sendPasswordResetEmail(email).catch(() => {});
+            showAlert('info', 'An account with this email already exists. Check your inbox for a password reset link, then sign in.');
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            signupInProgress = false;
+            return;
+          } else {
+            throw err;
+          }
+        }
+
+        if (!authUser) {
+          throw new Error('Firebase Authentication did not return a user.');
+        }
+
+        await authUser.updateProfile({ displayName: fullName });
+        logRegistrationStage('auth-profile-updated', { uid: authUser.uid });
+
+        const resolvedProgrammeId = selectedRole === 'student' && programmeType === 'IGSCE'
+          ? 'igsce'
+          : selectedRole === 'student' && programmeType === 'Professional Training'
+            ? (selectedProgrammeOption || 'professional-training')
+            : (selectedRole === 'student' ? 'msce' : '');
+        const resolvedClassId = selectedRole === 'student' && programmeType === 'Professional Training'
+          ? 'professional'
+          : (selectedRole === 'student' ? (selectedProgrammeOption || 'unassigned') : '');
+
+        const profilePayload = {
+          uid: authUser.uid,
+          firstName,
+          lastName,
+          name: fullName,
+          email: normalizedEmail,
+          phone: phone || null,
+          role,
+          requestedRole: selectedRole,
+          status: role === 'teacher' ? 'pending' : (role === 'student' ? 'incomplete' : 'pending'),
+          approved: false,
+          registrationComplete: true,
+          applicationComplete: false,
+          paymentVerified: false,
+          mustChangePassword: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          enrolledCourses: [],
+          classIds: selectedRole === 'student' && resolvedClassId ? [resolvedClassId] : [],
+          subjectIds: [],
+          assignedClasses: [],
+          assignedSubjects: [],
+          profileComplete: true,
+          programmeType: selectedRole === 'student' ? programmeType : null,
+          programmeId: selectedRole === 'student' ? resolvedProgrammeId : null,
+          classId: selectedRole === 'student' ? resolvedClassId : null,
+          applicationStatus: null,
+        };
+
+        await firebase.firestore().collection('users').doc(authUser.uid).set(profilePayload, { merge: true });
+        logRegistrationStage('firestore-user-written', { uid: authUser.uid });
+
+        console.log('[NZERU Teacher Registration] Payload:', {
+          uid: authUser.uid,
+          role,
+          email: normalizedEmail,
+          fullName,
+          payload: profilePayload
+        });
+
+        if (role === 'teacher') {
+          const teacherData = {
+            uid: authUser.uid,
+            email: normalizedEmail,
+            name: fullName,
+            phone: phone || null,
+            role: 'teacher',
+            status: 'pending',
+            approved: false,
+            assignedClasses: [],
+            assignedSubjects: [],
+            classIds: [],
+            subjectIds: [],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          };
+
+          await firebase.firestore().collection('teachers').doc(authUser.uid).set(teacherData, { merge: true });
+          logRegistrationStage('firestore-teacher-written', { uid: authUser.uid });
+
+          await firebase.firestore().collection('users').doc(authUser.uid).set({
+            role: 'teacher',
+            status: 'pending',
+            approved: false,
+            registrationComplete: true,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          }, { merge: true });
+          logRegistrationStage('firestore-teacher-application-written', { uid: authUser.uid });
+        } else if (role === 'student') {
+          // No application document at signup — created only when student completes subject selection and pays
+          await firebase.firestore().collection('students').doc(normalizedEmail).set({
+            uid: authUser.uid,
+            email: normalizedEmail,
+            name: fullName,
+            role: 'student',
+            status: 'incomplete',
+            applicationComplete: false,
+            programmeType,
+            programmeId: resolvedProgrammeId,
+            classId: resolvedClassId,
+            classIds: resolvedClassId ? [resolvedClassId] : [],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          }, { merge: true });
+          logRegistrationStage('firestore-student-written', { studentId: normalizedEmail });
+        } else if (role === 'professional') {
+          await firebase.firestore().collection('professionals').doc(normalizedEmail).set({
+            uid: authUser.uid,
+            email: normalizedEmail,
+            name: fullName,
+            role: 'professional',
+            status: 'pending',
+            applicationComplete: false,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          }, { merge: true });
+          logRegistrationStage('firestore-professional-written', { professionalId: normalizedEmail });
+        }
+
+        if (role === 'teacher' && typeof createNotification === 'function') {
+          try {
+            await createNotification({
+              audience: 'admin',
+              type: 'approval-request',
+              title: 'New teacher application awaiting approval',
+              message: `${fullName} applied for a teacher account and is awaiting approval.`,
+              userId: null,
+            });
+            logRegistrationStage('notification-written', { uid: authUser.uid, ok: true });
+          } catch (notificationError) {
+            console.warn('[NZERU] Notification creation failed during signup.', notificationError);
+          }
+        }
+
+        try {
+          await authUser.sendEmailVerification();
+        } catch (verificationError) {
+          console.warn('[NZERU] Signup email verification failed.', verificationError);
+        }
+
+        showAlert('success', 'Account created successfully. Redirecting to your dashboard…');
+        signupInProgress = false;
+        setTimeout(() => { redirectToRoleDashboard(); }, 1200);
+      } catch (err) {
+        console.error('[NZERU] Registration failed.', {
+          code: err && err.code ? err.code : 'unknown',
+          message: err && err.message ? err.message : '',
+          stack: err && err.stack ? err.stack : '',
+          role,
+          email: normalizedEmail,
+        });
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        showAlert('error', getDisplayableError(err, 'Registration failed.'));
+      } finally {
+        signupInProgress = false;
+      }
+    });
+
+    /* ── Google Sign-In ── */
+    async function signInWithGoogle() {
+      clearAlert();
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await firebase.auth().signInWithPopup(provider);
+        const user = result.user;
+        const normalizedEmail = user.email ? user.email.toLowerCase() : user.email;
+        // Upsert user record in Firestore
+        const ref = firebase.firestore().collection('users').doc(user.uid);
+        const snap = await ref.get();
+        if (!snap.exists) {
+          const nameParts = (user.displayName || '').split(' ');
+          await ref.set({
+            firstName: nameParts[0] || '',
+            lastName: nameParts.slice(1).join(' ') || '',
+            name: user.displayName || user.email,
+            email: normalizedEmail,
+            phone: user.phoneNumber || null,
+            role: 'student',
+            requestedRole: 'student',
+            status: 'pending',
+            registrationComplete: false,
+            paymentVerified: false,
+            mustChangePassword: false,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            enrolledCourses: [],
+            classIds: [],
+            subjectIds: [],
+            profileComplete: false,
+          });
+          // No admin notification on account creation — notification fires when student submits their application
+        }
+        // Check account status for Google sign-in too
+        const gUid = user.uid;
+        const [gUserSnap, gTombSnap] = await Promise.all([
+          firebase.firestore().collection('users').doc(gUid).get().catch(() => null),
+          firebase.firestore().collection('deletedUsers').doc(gUid).get().catch(() => null)
+        ]);
+
+        if (gTombSnap && gTombSnap.exists) {
+          // Previously deleted user signing in via Google — allow restart
+          await firebase.firestore().collection('deletedUsers').doc(gUid).delete().catch(() => {});
+          // Clean up stale role-specific records
+          await firebase.firestore().collection('students').doc(normalizedEmail).delete().catch(() => {});
+          await firebase.firestore().collection('teachers').doc(gUid).delete().catch(() => {});
+          await firebase.firestore().collection('professionals').doc(normalizedEmail).delete().catch(() => {});
+        }
+
+        if (gUserSnap && gUserSnap.exists) {
+          const gStatus = String(gUserSnap.data().status || '').toLowerCase();
+          const normalizedStatus = (typeof NzeruAccountGuard !== 'undefined' && NzeruAccountGuard.normalize)
+            ? NzeruAccountGuard.normalize(gStatus)
+            : gStatus;
+          if (normalizedStatus === 'suspended' || normalizedStatus === 'deleted' || normalizedStatus === 'disabled') {
+            await firebase.auth().signOut();
+            window.location.href = '../pages/account-suspended.html?reason=' + encodeURIComponent(normalizedStatus);
+            return;
+          }
+          if (normalizedStatus === 'rejected') {
+            await firebase.auth().signOut();
+            window.location.href = '../pages/account-rejected.html?reason=rejected';
+            return;
+          }
+        }
+
+        showAlert('success', 'Signed in with Google! Redirecting…');
+        setTimeout(() => { redirectToRoleDashboard(); }, 1200);
+      } catch (err) {
+        if (err.code !== 'auth/popup-closed-by-user') {
+          showAlert('error', friendlyFirebaseError(err.code));
+        }
+      }
+    }
+
+    /* ── Password Reset Modal ── */
+    function openResetModal() {
+      document.getElementById('resetModalOverlay').classList.add('show');
+      document.getElementById('resetEmail').value = document.getElementById('loginEmail').value;
+      document.getElementById('resetAlert').className = 'auth-alert';
+      document.getElementById('resetAlert').innerHTML = '';
+    }
+    function closeResetModal() {
+      document.getElementById('resetModalOverlay').classList.remove('show');
+    }
+    document.getElementById('resetModalOverlay').addEventListener('click', function (e) {
+      if (e.target === this) closeResetModal();
+    });
+
+    async function sendPasswordReset() {
+      const email = document.getElementById('resetEmail').value.trim();
+      const errEl = document.getElementById('resetEmailErr');
+      const alertEl = document.getElementById('resetAlert');
+      errEl.textContent = ''; errEl.classList.remove('show');
+      alertEl.className = 'auth-alert';
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'Please enter a valid email address.';
+        errEl.classList.add('show');
+        return;
+      }
+      const btn = document.getElementById('resetBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        await firebase.auth().sendPasswordResetEmail(email);
+        alertEl.className = 'auth-alert show success';
+        alertEl.innerHTML = '<i data-lucide="check-circle" style="width:16px;height:16px;flex-shrink:0;"></i> Reset link sent! Check your inbox (and spam folder).';
+        lucide.createIcons({ nodes: [alertEl] });
+        btn.textContent = 'Sent!';
+        setTimeout(closeResetModal, 3000);
+      } catch (err) {
+        alertEl.className = 'auth-alert show error';
+        alertEl.innerHTML = '<i data-lucide="alert-triangle" style="width:16px;height:16px;flex-shrink:0;"></i> ' + friendlyFirebaseError(err.code);
+        lucide.createIcons({ nodes: [alertEl] });
+        btn.disabled = false;
+        btn.textContent = 'Send Link';
+      }
+    }
+
+    /* ── Auth State Observer: redirect if already logged in ── */
+    firebase.auth().onAuthStateChanged(async function (user) {
+      if (!user) return;
+      if (signupInProgress) {
+        console.log('[NZERU] auth state changed during signup; waiting for completion.');
+        return;
+      }
+      if (!shouldAutoRedirectAfterAuth(user)) {
+        console.log('[NZERU] Skipping auto-redirect because this session is not marked as remembered.');
+        return;
+      }
+      // Re-check status before auto-redirecting a remembered session
+      try {
+        const [autoUserSnap, autoTombSnap] = await Promise.all([
+          firebase.firestore().collection('users').doc(user.uid).get().catch(() => null),
+          firebase.firestore().collection('deletedUsers').doc(user.uid).get().catch(() => null)
+        ]);
+        if (autoTombSnap && autoTombSnap.exists) {
+          await firebase.auth().signOut();
+          window.location.href = '../pages/account-suspended.html?reason=deleted';
+          return;
+        }
+        if (autoUserSnap && autoUserSnap.exists) {
+          const s = String(autoUserSnap.data().status || '').toLowerCase();
+          const normalizedStatus = (typeof NzeruAccountGuard !== 'undefined' && NzeruAccountGuard.normalize)
+            ? NzeruAccountGuard.normalize(s)
+            : s;
+          if (normalizedStatus === 'suspended' || normalizedStatus === 'deleted' || normalizedStatus === 'disabled') {
+            await firebase.auth().signOut();
+            window.location.href = '../pages/account-suspended.html?reason=' + encodeURIComponent(normalizedStatus);
+            return;
+          }
+          if (normalizedStatus === 'rejected') {
+            await firebase.auth().signOut();
+            window.location.href = '../pages/account-rejected.html?reason=rejected';
+            return;
+          }
+        }
+      } catch (_) {}
+      ensureStudentRegistrationFields(user).catch(() => {});
+      redirectToRoleDashboard();
+    });
+
+    /* ── Friendly Error Messages ── */
+    function friendlyFirebaseError(code) {
+      const map = {
+        'auth/invalid-email': 'That email address doesn\'t look right.',
+        'auth/user-not-found': 'No account found with that email.',
+        'auth/wrong-password': 'Incorrect password. Please try again.',
+        'auth/invalid-credential': 'Incorrect email or password. Please try again.',
+        'auth/email-already-in-use': 'An account with this email already exists. Try signing in.',
+        'auth/weak-password': 'Password is too weak. Use at least 8 characters.',
+        'auth/too-many-requests': 'Too many failed attempts. Please wait a moment and try again.',
+        'auth/network-request-failed': 'Network error. Please check your internet connection.',
+        'auth/popup-blocked': 'Popup was blocked. Please allow popups for this site.',
+        'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method.',
+        'permission-denied': 'Permission denied while saving your profile.',
+        'missing-or-insufficient-permissions': 'The server denied this write due to missing permissions.',
+        'failed-precondition': 'The database is not ready for this write yet.',
+        'teacher-record-not-found': 'This email has not been assigned a teacher account.',
+        'teacher-name-mismatch': 'The full name does not match the teacher account created by the administrator.',
+      };
+      return map[code] || 'Something went wrong. Please try again.';
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

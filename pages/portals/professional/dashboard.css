@@ -1,0 +1,9 @@
+
+@import "../../../css/portal-v2.css";
+
+.professional-portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}

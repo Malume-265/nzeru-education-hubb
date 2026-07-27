@@ -2,7 +2,7 @@
 
 Online learning platform for Malawi — MSCE, IGSCE, and professional development courses.
 
-**Live site:** _add URL once deployed_
+**Live site:** GitHub Pages deployment will be available at `https://<your-username>.github.io/Nzeruhub/` once the workflow runs.
 
 ## Overview
 
@@ -11,7 +11,6 @@ NZERU Education Hub is a static marketing and registration site with:
 - Public pages for MSCE/IGSCE and professional development programmes
 - Online registration flows with fee calculation and invoice generation
 - A demo student/staff portal (dashboard) backed by browser `localStorage`
-- An on-site assistant widget that answers common questions from a local knowledge base (no external API calls)
 
 ## Tech Stack
 
@@ -25,16 +24,11 @@ NZERU Education Hub is a static marketing and registration site with:
 Nzeruhub/
 ├── index.html                  # Homepage
 ├── pages/                      # Registration, course, and dashboard pages
-├── components/assistant/       # Assistant widget markup reference
 ├── css/                        # Stylesheets
 ├── js/
 │   ├── main.js                 # Shared site behaviour
 │   ├── portal.js               # Demo portal logic (localStorage-backed)
-│   ├── assistant.js            # Assistant widget UI/behaviour
-│   ├── ai/                     # Local knowledge-base "AI" engine (no API key required)
-│   └── knowledge/              # Knowledge base content (courses, fees, FAQ, etc.)
-├── assets/                     # Images and icons
-└── scripts/compress_images.py  # One-off image → WebP compression utility
+
 ```
 
 ## Running Locally
@@ -66,11 +60,9 @@ The site was optimized for fast mobile/desktop loads and smooth scrolling:
   payload dropped from ~6.7MB to ~1.35MB (~80% smaller). Images below the fold use
   `loading="lazy"` with explicit `width`/`height` to avoid layout shift; the hero image
   on each page is preloaded via `<link rel="preload" ... fetchpriority="high">`.
-- **CSS/JS**: `css/style.min.css`, `css/assistant.min.css`, and every `js/*.min.js` are
   minified builds served in production. The originals (`style.css`, `main.js`, etc.)
   remain as the source of truth — re-minify after editing them (see below).
-- **Chat assistant**: the Gemini engine, knowledge base, and chat UI (~40KB across
-  8 requests) no longer load on every page visit. The widget shell paints immediately;
+-
   the heavier engine loads during browser idle time (or instantly on click, whichever
   comes first) instead of competing with the page's own content for bandwidth.
 - **Scroll smoothness**: removed `background-attachment: fixed` from the hero and
@@ -80,17 +72,8 @@ The site was optimized for fast mobile/desktop loads and smooth scrolling:
 - Fixed a broken image reference (`contact-student.png`, which never existed) that was
   causing a guaranteed failed request on every page load.
 
-**If you edit `css/style.css`, `css/assistant.css`, or any `js/*.js` file**, re-minify
-before deploying:
 
-```bash
-npm install -g clean-css-cli terser
-cleancss -o css/style.min.css css/style.css
-cleancss -o css/assistant.min.css css/assistant.css
-terser js/main.js -c -m --comments false -o js/main.min.js
-terser js/portal.js -c -m --comments false -o js/portal.min.js
-terser js/assistant.js -c -m --comments false -o js/assistant.min.js
-terser js/chat.js -c -m --comments false -o js/chat.min.js
+
 ```
 
 ## Image Compression Script (optional)
@@ -126,12 +109,12 @@ one-line change to a Workspace account (1,500/day) if you ever outgrow it.
 
 ## Deployment
 
-
 This is a static site, so it deploys as-is to any static host. For GitHub Pages:
 
 1. Push this repository to GitHub.
-2. In the repo settings, enable **Pages** → deploy from the `main` branch, root folder.
-3. The site will be available at `https://<username>.github.io/<repo-name>/`.
+2. In the repository settings, open **Pages** and choose **GitHub Actions** as the source.
+3. The workflow in `.github/workflows/deploy-pages.yml` will publish the site automatically on pushes to `main` or `master`.
+4. After the workflow completes, the site will be available at `https://<your-username>.github.io/Nzeruhub/`.
 
 Note: internal links currently reference paths like `pages/about.html` and `index.html`; verify these resolve correctly under your chosen Pages base path before going live.
 

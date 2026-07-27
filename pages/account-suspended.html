@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Access Restricted | NZERU Education Hub</title>
+  <link rel="stylesheet" href="../css/style.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Arial, sans-serif; background: #f5f7fb; color: #0f172a; }
+    .status-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .status-card { width: min(500px, 100%); background: #fff; border-radius: 18px; box-shadow: 0 16px 40px rgba(15,23,42,0.08); padding: 40px 36px; text-align: center; }
+    .status-logo { max-width: 160px; margin-bottom: 16px; }
+    .status-title { font-size: 24px; font-weight: 800; margin: 0 0 8px; color: #0f172a; }
+    .status-body { color: #475569; line-height: 1.7; font-size: 15px; margin: 0 0 6px; }
+    .status-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 14px; border: none; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .status-divider { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+    .status-email { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .status-email:hover { text-decoration: underline; }
+    .hide { display: none !important; }
+    .reason-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 14px; margin: 16px 0; font-size: 13px; color: #991b1b; display: none; }
+    .reason-box.visible { display: block; }
+    .icon-box { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .icon-box.suspended { background: #fef3c7; }
+    .icon-box.deleted { background: #fee2e2; }
+    .icon-box.disabled { background: #e2e8f0; }
+    .icon-box svg { width: 32px; height: 32px; }
+    .icon-box.suspended svg { color: #d97706; }
+    .icon-box.deleted svg { color: #ef4444; }
+    .icon-box.disabled svg { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="status-page">
+    <div class="status-card" id="statusCard">
+      <img class="status-logo" src="../assets/images/Logo.webp" alt="NZERU Education Hub logo">
+
+      
+      <div id="suspendedSection">
+        <div class="icon-box suspended">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h1 class="status-title">Your account has been suspended.</h1>
+        <p class="status-body">
+          Your access has been temporarily disabled.<br><br>
+          Please contact an administrator for assistance.
+        </p>
+      </div>
+
+      
+      <div id="deletedSection" class="hide">
+        <div class="icon-box deleted">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <h1 class="status-title">This account has been removed.</h1>
+        <p class="status-body">
+          It is no longer available for use.<br><br>
+          If you believe this was a mistake, contact support within 24 hours.
+        </p>
+      </div>
+
+      
+      <div id="disabledSection" class="hide">
+        <div class="icon-box disabled">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h1 class="status-title">This account has been disabled.</h1>
+        <p class="status-body">
+          Your access has been permanently disabled.<br><br>
+          Please contact an administrator for more information.
+        </p>
+      </div>
+
+      <div class="reason-box" id="reasonBox">
+        <strong>Reason:</strong> <span id="reasonText"></span>
+      </div>
+
+      <hr class="status-divider">
+
+      <p class="status-body" style="font-size:13px;">
+        Need help? Contact <a class="status-email" href="mailto:nzerueducationhub@gmail.com">nzerueducationhub@gmail.com</a>
+      </p>
+
+      <div class="status-actions">
+        <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+        <a class="btn btn-primary" href="mailto:nzerueducationhub@gmail.com" id="contactBtn">Contact Support</a>
+        <a class="btn btn-primary hide" href="register.html" id="createAccountBtn">Create New Account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyB7D0bjFMGZ5PPL9OrW3ThMDfdd-B0EoPk",
+      authDomain: "nzeru-education-hub.firebaseapp.com",
+      projectId: "nzeru-education-hub",
+      storageBucket: "nzeru-education-hub.firebasestorage.app",
+      messagingSenderId: "965988474214",
+      appId: "1:965988474214:web:16b556202a9058ae8faa3e"
+    });
+    var auth = firebase.auth();
+    var db = firebase.firestore();
+    db.settings({ merge: true });
+
+    var params = new URLSearchParams(window.location.search);
+    var reason = params.get('reason') || 'suspended';
+
+    function showSection(type) {
+      document.getElementById('suspendedSection').classList.add('hide');
+      document.getElementById('deletedSection').classList.add('hide');
+      document.getElementById('disabledSection').classList.add('hide');
+      document.getElementById('createAccountBtn').classList.add('hide');
+      if (type === 'deleted') {
+        document.getElementById('deletedSection').classList.remove('hide');
+        document.getElementById('createAccountBtn').classList.remove('hide');
+      } else if (type === 'disabled') {
+        document.getElementById('disabledSection').classList.remove('hide');
+      } else {
+        document.getElementById('suspendedSection').classList.remove('hide');
+      }
+    }
+
+    if (reason === 'deleted' || reason === 'removed') {
+      showSection('deleted');
+    } else if (reason === 'disabled') {
+      showSection('disabled');
+    } else {
+      showSection('suspended');
+    }
+
+    if (reason && reason !== 'suspended' && reason !== 'deleted' && reason !== 'removed' && reason !== 'disabled') {
+      document.getElementById('reasonBox').classList.add('visible');
+      document.getElementById('reasonText').textContent = reason;
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      auth.signOut().then(function () { window.location.href = 'login.html'; }).catch(function () { window.location.href = 'login.html'; });
+    });
+
+    var _statusUnsub = null;
+    auth.onAuthStateChanged(function (user) {
+      if (_statusUnsub) { try { _statusUnsub(); } catch (_) {} _statusUnsub = null; }
+      if (!user) return;
+      _statusUnsub = db.collection('users').doc(user.uid).onSnapshot(function (snap) {
+        if (!snap.exists) {
+          auth.signOut().catch(function () {});
+          showSection('deleted');
+          return;
+        }
+        var data = snap.data() || {};
+        var s = String(data.status || '').toLowerCase();
+        if (s === 'approved' || s === 'active' || s === 'enrolled') {
+          window.location.href = '../pages/dashboard.html';
+        } else if (s === 'rejected' || s === 'declined') {
+          window.location.href = 'account-rejected.html?reason=rejected';
+        }
+      }, function () {});
+
+      db.collection('deletedUsers').doc(user.uid).get().then(function (snap) {
+        if (snap.exists) {
+          auth.signOut().catch(function () {});
+          showSection('deleted');
+        }
+      }).catch(function () {});
+    });
+  </script>
+</body>
+</html>

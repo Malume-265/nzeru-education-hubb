@@ -14,7 +14,7 @@
 <body>
   <header class="site-header compact">
     <nav class="navbar">
-      <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.webp" width="72" height="72" decoding="async" alt="NZERU Education Hub logo"></a>
+      <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.webp" width="44" height="44" decoding="async" alt="NZERU Education Hub logo"></a>
       <div class="search-wrap nav-search-wrap">
         <input id="siteSearch" type="search" placeholder="what do you want to learn?" autocomplete="off">
         <span class="search-icon" aria-hidden="true"><img src="../assets/images/icons/search.webp" alt=""></span>
@@ -35,13 +35,7 @@
             </div>
           </div>
           <a href="../index.html#contact">Contact</a>
-        </div>
-        <div class="register-dropdown">
-          <button type="button" class="register-pill">Register <span class="chevron" aria-hidden="true"></span></button>
-          <div class="register-menu">
-            <a href="register-professional-development.html">Professional Development</a>
-            <a href="register-msce-igsce.html">MSCE / IGSCE</a>
-          </div>
+          <a class="nav-login" href="login.html">Login / Sign Up</a>
         </div>
       </div>
     </nav>
@@ -74,7 +68,7 @@
         <button class="filter" data-filter="management">Management</button>
       </div>
 
-      <div class="course-grid three training-list">
+      <div class="course-grid three training-list" id="profTrainingsGrid">
         <article class="training-card" data-category="business">
           <div class="thumb excel">
             <img src="../assets/images/professional-dev-banner.webp" alt="Microsoft Excel training" width="1808" height="1140" loading="lazy" decoding="async">
@@ -82,8 +76,8 @@
           <h3>Microsoft Excel</h3>
           <p>Build spreadsheets, dashboards, formulas, and reporting confidence for business and research.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 4 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Microsoft%20Excel%20Training">Enroll Now</a>
         </article>
 
         <article class="training-card" data-category="research">
@@ -93,8 +87,8 @@
           <h3>Research Methodology</h3>
           <p>Learn proposals, ethics, sampling, data handling, analysis and report writing.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 6 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Research%20Methodology">Enroll Now</a>
         </article>
 
         <article class="training-card" data-category="management">
@@ -104,8 +98,8 @@
           <h3>Monitoring &amp; Evaluation</h3>
           <p>Design indicators, track progress, and communicate project evidence effectively.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 5 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Monitoring%20%26%20Evaluation">Enroll Now</a>
         </article>
 
         <article class="training-card" data-category="research">
@@ -115,8 +109,8 @@
           <h3>Data Analysis</h3>
           <p>Turn raw data into clear, actionable insights using practical analysis workflows.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 5 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Data%20Analysis">Enroll Now</a>
         </article>
 
         <article class="training-card" data-category="research">
@@ -126,8 +120,8 @@
           <h3>Proposal Writing</h3>
           <p>Create persuasive proposals, professional reports, and structured research documents.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 3 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Proposal%20Writing">Enroll Now</a>
         </article>
 
         <article class="training-card" data-category="management">
@@ -137,8 +131,8 @@
           <h3>Project Management</h3>
           <p>Plan, coordinate, and deliver projects on time with practical tools and frameworks.</p>
           <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> 6 weeks</span>
-          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> Price: TBA</span>
-          <a class="btn solid" href="register-professional-development.html">Enroll Now</a>
+          <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> MWK 50,000 / month</span>
+          <a class="btn solid" href="login.html?tab=signup&amp;programme=Professional&amp;course=Project%20Management">Enroll Now</a>
         </article>
       </div>
     </section>
@@ -157,15 +151,15 @@
         <h3>Quick Links</h3>
         <a href="../index.html">Home</a>
         <a href="about.html">About</a>
-        <a href="register.html">Register</a>
+        <a href="login.html?tab=signup">Register</a>
         <a href="../index.html#contact">Contact</a>
       </div>
       <div>
         <h3>Programs</h3>
         <a href="professional-development.html">Professional Development</a>
         <a href="msce-igsce.html">MSCE &amp; IGSCE Lessons</a>
-        <a href="register-professional-development.html">Development Registration</a>
-        <a href="register-msce-igsce.html">School Registration</a>
+        <a href="login.html?tab=signup&amp;programme=Professional">Development Registration</a>
+        <a href="login.html?tab=signup&amp;programme=MSCE">School Registration</a>
       </div>
       <div>
         <h3>Connect</h3>
@@ -180,7 +174,13 @@
     </div>
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/shared/api.js"></script>
   <script src="../js/main.min.js"></script>
-  <script src="../js/assistant.min.js"></script>
 </body>
 </html>
+
+

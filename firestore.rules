@@ -1,0 +1,533 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ── Auth helpers ── */
+    function signedIn()    { return request.auth != null; }
+    function userPath()    { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function userDoc()     { return get(userPath()); }
+    function role()        { return signedIn() && exists(userPath()) ? userDoc().data.role : null; }
+    function isApproved()  { return signedIn() && exists(userPath()) ? userDoc().data.approved == true : false; }
+
+    function isAdmin() {
+      return signedIn() && role() in ['admin', 'super_admin', 'administrator', 'admissions_officer'];
+    }
+
+    function accountStatus() {
+      return signedIn() && exists(userPath()) ? userDoc().data.status : 'pending';
+    }
+
+    function normalizeAccountStatus(s) {
+      return s in ['approved','active','enrolled']
+        ? 'approved'
+        : (s in ['suspended','paused']
+          ? 'suspended'
+          : (s in ['rejected','declined']
+            ? 'rejected'
+            : (s in ['deleted','removed']
+              ? 'deleted'
+              : (s in ['disabled'] ? 'disabled'
+              : (s in ['incomplete'] ? 'pending' : 'pending')))));
+    }
+
+    function isApprovedAccount() {
+      return signedIn() && (isAdmin() || normalizeAccountStatus(accountStatus()) == 'approved');
+    }
+
+    // True only when the account is NOT suspended, rejected, deleted, disabled, or removed.
+    function isActiveAccount() {
+      let s = normalizeAccountStatus(accountStatus());
+      return signedIn() && (isAdmin() || (s != 'suspended' && s != 'rejected' && s != 'deleted' && s != 'disabled'));
+    }
+
+    function isPendingTeacher()  { return signedIn() && role() == 'teacher' && isApproved() == false; }
+    function isApprovedTeacher() { return signedIn() && role() == 'teacher' && isApproved() == true; }
+
+    function isTeacher()      { return signedIn() && role() == 'teacher' && isApprovedAccount(); }
+    function isStudent()      { return signedIn() && role() == 'student' && isApprovedAccount(); }
+    function isProfessional() { return signedIn() && role() == 'professional' && isApprovedAccount(); }
+    function owns(uid)        { return signedIn() && request.auth.uid == uid; }
+    function ownsEmail(id)    { return signedIn() && request.auth.token.email == id; }
+
+    /* ── Programme constants ── */
+    function isSecondaryProg(p) { return p in ['Secondary', 'MSCE', 'IGCSE', 'IGSCE']; }
+    function isProfDevProg(p)   { return p in ['Professional Development', 'Professional Training', 'Prof Dev', 'PD']; }
+    function isValidProg(p)     { return isSecondaryProg(p) || isProfDevProg(p); }
+
+    /* ── Class-seed allowance ── */
+    function isAllowedClassSeed() {
+      return signedIn() &&
+        request.resource.data.id in [
+          'form1','form2','form3','form4',
+          'grade6','grade7','grade8','grade9',
+          'pd1','pd2','pd3'
+        ] &&
+        isValidProg(request.resource.data.programme);
+    }
+
+    /* ── Class membership helpers ── */
+    function assignedClass(classId) {
+      return signedIn() && exists(/databases/$(database)/documents/classes/$(classId)) && (
+        request.auth.uid        in get(/databases/$(database)/documents/classes/$(classId)).data.studentIds ||
+        request.auth.token.email in get(/databases/$(database)/documents/classes/$(classId)).data.studentIds
+      );
+    }
+
+    function teachesClass(classId) {
+      return signedIn() && exists(/databases/$(database)/documents/classes/$(classId)) && (
+        request.auth.uid        in get(/databases/$(database)/documents/classes/$(classId)).data.teacherIds ||
+        request.auth.token.email in get(/databases/$(database)/documents/classes/$(classId)).data.teacherIds ||
+        get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid ||
+        get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.token.email ||
+        (
+          exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.uid == request.auth.uid &&
+          classId in get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.classIds
+        ) ||
+        (
+          exists(/databases/$(database)/documents/teachers/$(request.auth.token.email)) &&
+          get(/databases/$(database)/documents/teachers/$(request.auth.token.email)).data.uid == request.auth.uid &&
+          classId in get(/databases/$(database)/documents/teachers/$(request.auth.token.email)).data.classIds
+        )
+      );
+    }
+
+    function belongsToClass(classId) {
+      return signedIn() && exists(/databases/$(database)/documents/classes/$(classId)) &&
+        (assignedClass(classId) || teachesClass(classId));
+    }
+
+    function ownsAssessment(assessmentId) {
+      return signedIn() && exists(/databases/$(database)/documents/assessments/$(assessmentId)) &&
+        get(/databases/$(database)/documents/assessments/$(assessmentId)).data.teacherId == request.auth.uid;
+    }
+
+    function subjectOwnedByTeacher(subjectId) {
+      return signedIn() && isApprovedTeacher() &&
+        exists(/databases/$(database)/documents/subjects/$(subjectId)) && (
+          get(/databases/$(database)/documents/subjects/$(subjectId)).data.teacherId == request.auth.uid ||
+          get(/databases/$(database)/documents/subjects/$(subjectId)).data.teacherUid == request.auth.uid ||
+          get(/databases/$(database)/documents/subjects/$(subjectId)).data.teacherId == request.auth.token.email ||
+          get(/databases/$(database)/documents/subjects/$(subjectId)).data.teacherEmail == request.auth.token.email
+        );
+    }
+
+    /* ══════════════════════════════════════════════
+       COLLECTION RULES
+    ══════════════════════════════════════════════ */
+
+    match /users/{userId} {
+      allow create: if signedIn() && (owns(userId) || isAdmin());
+      allow read:   if signedIn() && (isAdmin() || owns(userId) || isActiveAccount());
+      allow update: if isActiveAccount() && (
+        isAdmin() ||
+        (
+          owns(userId) &&
+          request.resource.data.role    == resource.data.role &&
+          request.resource.data.status  == resource.data.status &&
+          request.resource.data.approved == resource.data.approved &&
+          request.resource.data.email   == resource.data.email &&
+          request.resource.data.uid     == resource.data.uid
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /profiles/{profileId} {
+      allow read:           if signedIn();
+      allow create, update: if signedIn() && (isAdmin() || owns(profileId));
+      allow delete:         if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read: if signedIn() && (isAdmin() || owns(studentId) || ownsEmail(studentId) || isActiveAccount());
+      allow create: if isActiveAccount() && (
+        isAdmin() ||
+        request.resource.data.uid == request.auth.uid ||
+        ownsEmail(studentId)
+      );
+      allow update: if isActiveAccount() && (
+        isAdmin() ||
+        isTeacher() ||
+        ownsEmail(studentId) ||
+        owns(studentId) ||
+        request.resource.data.uid == request.auth.uid
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /teachers/{teacherId} {
+      allow read: if signedIn() && (isAdmin() || owns(teacherId) || ownsEmail(teacherId) || isActiveAccount());
+      allow create: if isActiveAccount() && (isAdmin() || request.resource.data.uid == request.auth.uid);
+      allow update: if isActiveAccount() && (
+        isAdmin() ||
+        owns(teacherId) ||
+        ownsEmail(teacherId) ||
+        request.resource.data.uid == request.auth.uid ||
+        (resource.data.email != null && resource.data.email == request.auth.token.email)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /professionals/{professionalId} {
+      allow read: if signedIn() && (isAdmin() || owns(professionalId) || ownsEmail(professionalId) || isActiveAccount());
+      allow create: if isActiveAccount() && (
+        isAdmin() ||
+        request.resource.data.uid == request.auth.uid ||
+        ownsEmail(professionalId)
+      );
+      allow update: if isActiveAccount() && (
+        isAdmin() ||
+        request.resource.data.uid == request.auth.uid ||
+        ownsEmail(professionalId)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /classes/{classId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        teachesClass(classId) ||
+        assignedClass(classId) ||
+        isApprovedTeacher() ||
+        isStudent() ||
+        isProfessional()
+      );
+      allow create: if isAdmin() || isAllowedClassSeed();
+      allow update: if isAdmin() || (
+        signedIn() && isApprovedAccount() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentIds', 'students', 'updatedAt'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow create: if isActiveAccount();
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isApprovedAccount() ||
+        resource.data.studentEmail == request.auth.token.email ||
+        resource.data.email        == request.auth.token.email ||
+        resource.data.uid          == request.auth.uid
+      );
+      allow update: if isActiveAccount() && (
+        isAdmin() ||
+        resource.data.studentEmail == request.auth.token.email ||
+        resource.data.email        == request.auth.token.email ||
+        resource.data.uid          == request.auth.uid
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /trainings/{trainingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /trainingUpdates/{updateId} {
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /payment_methods/{methodId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /paymentMethods/{methodId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /programmes/{programmeId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /academicYears/{yearId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent() ||
+        isProfessional()
+      );
+      allow create: if isAdmin() || (
+        isApprovedTeacher() &&
+        request.resource.data.classId != null &&
+        teachesClass(request.resource.data.classId)
+      );
+      allow update: if isAdmin() || (
+        isApprovedTeacher() &&
+        resource.data.classId != null &&
+        (teachesClass(resource.data.classId) || subjectOwnedByTeacher(subjectId))
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /studentEnrollments/{enrollmentId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        resource.data.studentId == request.auth.uid ||
+        resource.data.studentId == request.auth.token.email
+      );
+      allow create, update: if signedIn() && (
+        isAdmin() ||
+        request.resource.data.studentId == request.auth.uid ||
+        request.resource.data.studentId == request.auth.token.email
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /teacherAssignments/{assignmentId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /timetables/{timetableId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent()
+      );
+      allow create, update, delete: if isAdmin() || (
+        isApprovedTeacher() && teachesClass(request.resource.data.classId)
+      );
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent()
+      );
+      allow create: if (isAdmin() || (isApprovedTeacher() && (
+        (request.resource.data.subjectId != null && subjectOwnedByTeacher(request.resource.data.subjectId)) ||
+        (request.resource.data.classId   != null && teachesClass(request.resource.data.classId))
+      ))) &&
+        request.resource.data.keys().hasAll(['teacherId']) &&
+        request.resource.data.teacherId != '';
+      allow update: if (isAdmin() || (isApprovedTeacher() && (
+        (resource.data.subjectId != null && subjectOwnedByTeacher(subjectId)) ||
+        (resource.data.classId   != null && teachesClass(resource.data.classId))
+      ))) &&
+        request.resource.data.keys().hasAll(['teacherId']) &&
+        request.resource.data.teacherId != '';
+      allow delete: if isAdmin() || (isApprovedTeacher() && (
+        (resource.data.subjectId != null && subjectOwnedByTeacher(subjectId)) ||
+        (resource.data.classId   != null && teachesClass(resource.data.classId))
+      ));
+    }
+
+    match /assignments/{assignmentId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent()
+      );
+      allow create: if isAdmin() || (isApprovedTeacher() && (
+        (request.resource.data.subjectId != null && subjectOwnedByTeacher(request.resource.data.subjectId)) ||
+        (request.resource.data.classId   != null && teachesClass(request.resource.data.classId))
+      ));
+      allow update, delete: if isAdmin() || (isApprovedTeacher() && (
+        (resource.data.subjectId != null && subjectOwnedByTeacher(subjectId)) ||
+        (resource.data.classId   != null && teachesClass(resource.data.classId))
+      ));
+    }
+
+    match /assessments/{assessmentId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent()
+      );
+      allow create: if isAdmin() || (isApprovedTeacher() && (
+        (request.resource.data.subjectId != null && subjectOwnedByTeacher(request.resource.data.subjectId)) ||
+        (request.resource.data.classId   != null && teachesClass(request.resource.data.classId))
+      ));
+      allow update: if isAdmin() || (isApprovedTeacher() && (
+        ownsAssessment(assessmentId) ||
+        (resource.data.subjectId != null && subjectOwnedByTeacher(subjectId)) ||
+        (resource.data.classId   != null && teachesClass(resource.data.classId))
+      ));
+      allow delete: if isAdmin();
+    }
+
+    match /submissions/{submissionId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        resource.data.studentUid == request.auth.uid ||
+        (isApprovedTeacher() && teachesClass(resource.data.classId))
+      );
+      allow create: if signedIn() && request.resource.data.studentUid == request.auth.uid;
+      allow update: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher()
+      );
+      allow create, update: if isAdmin() || (isApprovedTeacher() && teachesClass(request.resource.data.classId));
+      allow delete: if isAdmin();
+    }
+
+    match /grades/{gradeId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        resource.data.studentUid == request.auth.uid
+      );
+      allow create, update: if isAdmin() || (isApprovedTeacher() && teachesClass(request.resource.data.classId));
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        resource.data.studentEmail == request.auth.token.email ||
+        resource.data.uid          == request.auth.uid ||
+        isActiveAccount()
+      );
+      allow create: if isAdmin() || (
+        signedIn() && (
+          request.resource.data.studentEmail == request.auth.token.email ||
+          request.resource.data.uid          == request.auth.uid
+        )
+      );
+      allow update: if isAdmin() || (
+        signedIn() && (
+          resource.data.studentEmail == request.auth.token.email ||
+          resource.data.uid          == request.auth.uid
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.audience in ['all', role()]
+      );
+      allow create: if isAdmin() || isApprovedTeacher();
+      allow update: if isAdmin() || (
+        signedIn() && (resource.data.userId == request.auth.uid || request.resource.data.readBy != null)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certificateId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        resource.data.studentUid == request.auth.uid ||
+        resource.data.studentEmail == request.auth.token.email
+      );
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /teacherApplications/{uid} {
+      allow read:           if signedIn() && (isAdmin() || owns(uid));
+      allow create:         if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /deletedUsers/{userId} {
+      allow read:           if signedIn() && owns(userId);
+      allow create, update: if isAdmin();
+      allow delete:         if isAdmin() || (signedIn() && owns(userId));
+    }
+
+    /* ── Chat System ─────────────────────────────────────── */
+
+    // Helper: can this user read the chat document at chatId?
+    function canReadChat(chatId) {
+      let c = get(/databases/$(database)/documents/chats/$(chatId)).data;
+      return (c.type == 'public' || c.type == 'announcement' || request.auth.uid in c.participants || request.auth.token.email in c.participants || (c.type == 'class' && c.classId != '' && belongsToClass(c.classId)) || (c.type == 'teacher-subject' && (c.teacherId == request.auth.uid || c.teacherId == request.auth.token.email || (c.classId != '' && belongsToClass(c.classId)))) || (c.type == 'teacher-group' && (isApprovedTeacher() || isAdmin())) || isAdmin());
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && (
+        resource.data.type == 'public' ||
+        resource.data.type == 'announcement' ||
+        request.auth.uid in resource.data.participants ||
+        request.auth.token.email in resource.data.participants ||
+        (resource.data.type == 'class' && resource.data.classId != '' && belongsToClass(resource.data.classId)) ||
+        (resource.data.type == 'teacher-subject' && (
+          resource.data.teacherId == request.auth.uid ||
+          resource.data.teacherId == request.auth.token.email ||
+          (resource.data.classId != '' && belongsToClass(resource.data.classId))
+        )) ||
+        (resource.data.type == 'teacher-group' && (isApprovedTeacher() || isAdmin())) ||
+        isAdmin()
+      );
+
+      allow create: if signedIn() && (
+        isAdmin() || isApprovedTeacher() || isStudent() || isProfessional()
+      );
+
+      // Any signed-in user can update a public chat (needed for lastMessage/lastMessageAt metadata).
+      // Class chats can be updated by members. Participant-based chats by participants.
+      allow update: if signedIn() && (
+        isAdmin() ||
+        resource.data.type == 'public' ||
+        resource.data.type == 'class' ||
+        request.auth.uid in resource.data.participants ||
+        request.auth.token.email in resource.data.participants
+      );
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        // Public and announcement chats: any signed-in user can read messages.
+        // All other chats: check parent chat membership via canReadChat().
+        allow read: if signedIn() && (
+          chatId == 'public-chat-global' ||
+          canReadChat(chatId)
+        );
+
+        // Any signed-in user can post to the public chat.
+        // All others: sender must match the authenticated user.
+        allow create: if signedIn() &&
+          request.resource.data.senderId == request.auth.uid &&
+          (
+            chatId == 'public-chat-global' ||
+            canReadChat(chatId)
+          );
+
+        allow update: if isAdmin() || (
+          signedIn() && (
+            resource.data.senderId == request.auth.uid ||
+            resource.data.senderId == request.auth.token.email
+          )
+        );
+
+        allow delete: if isAdmin() || (
+          signedIn() && (
+            resource.data.senderId == request.auth.uid ||
+            resource.data.senderId == request.auth.token.email
+          )
+        );
+      }
+    }
+
+  }
+}

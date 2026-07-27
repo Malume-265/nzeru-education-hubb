@@ -1,79 +1,245 @@
 const $ = (selector, scope = document) => (scope || document).querySelector(selector);
 const $$ = (selector, scope = document) => Array.from((scope || document).querySelectorAll(selector));
 
-// Lightweight search suggestion helper (resilient fallback)
-function setupSearch(inputSelector, suggSelector) {
-  const inputEl = document.querySelector(inputSelector);
-  const suggsEl = document.querySelector(suggSelector);
-  if (!inputEl || !suggsEl) return;
+const secondarySearchTerms = [
+  'math', 'mathematics', 'biology', 'bio', 'chemistry', 'physics', 'english',
+  'history', 'geography', 'agriculture', 'msce', 'igcse', 'igsce'
+];
 
+const professionalSearchTerms = [
+  'excel', 'research', 'spss', 'proposal', 'monitoring', 'm&e', 'financial',
+  'data analysis', 'qualitative', 'evaluation', 'project management', 'training'
+];
+
+function normalizedSearch(value) {
+  return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function searchPagePrefix() {
+  return window.location.pathname.includes('/pages/') ? '' : 'pages/';
+}
+
+function detectSearchTarget(query) {
+  const normalized = normalizedSearch(query);
+  const isSecondary = secondarySearchTerms.some((term) => normalized.includes(term));
+  const isProfessional = professionalSearchTerms.some((term) => normalized.includes(term));
+  return isSecondary && !isProfessional ? 'secondary' : 'professional';
+}
+
+function buildLearningSearchUrl(query, prefix = searchPagePrefix()) {
+  const page = detectSearchTarget(query) === 'secondary' ? 'msce-igsce.html' : 'professional-development.html';
+  return `${prefix}${page}?search=${encodeURIComponent(query)}`;
+}
+
+function performSmartSearchFrom(inputEl) {
+  const query = inputEl && inputEl.value.trim();
+  if (!query) return;
+  window.location.href = buildLearningSearchUrl(query);
+}
+
+const smartSearchInputs = new WeakSet();
+
+function setupSmartSearch(inputEl, suggsEl, buttonEl, clickAwaySelector) {
+  if (!inputEl || smartSearchInputs.has(inputEl)) return;
+  smartSearchInputs.add(inputEl);
   let debounceTimer = null;
 
-  const performSearch = () => {
-    const q = inputEl.value.trim();
-    if (!q) return;
-    // default action: navigate to professional development with query
-    window.location.href = `pages/professional-development.html?search=${encodeURIComponent(q)}`;
-  };
-
-  inputEl.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      const q = inputEl.value.trim();
-      if (!q) {
-        suggsEl.classList.remove('show');
-        suggsEl.innerHTML = '';
-        return;
-      }
-      // Simple suggestion UI (non-exhaustive). Replace with real suggestions if available.
-      suggsEl.innerHTML = `
-        <a href="pages/professional-development.html?search=${encodeURIComponent(q)}">Search for "${q}"</a>
-      `;
-      suggsEl.classList.add('show');
-    }, 200);
-  });
+  const runSearch = () => performSmartSearchFrom(inputEl);
 
   inputEl.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      performSearch();
+      runSearch();
     }
   });
 
-  const searchIconEl = inputEl.parentElement ? inputEl.parentElement.querySelector('.search-icon') : null;
-  if (searchIconEl) {
-    searchIconEl.style.cursor = 'pointer';
-    searchIconEl.removeAttribute('aria-hidden');
-    searchIconEl.addEventListener('click', performSearch);
+  if (suggsEl) {
+    inputEl.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const query = inputEl.value.trim();
+        if (!query) {
+          suggsEl.classList.remove('show');
+          suggsEl.innerHTML = '';
+          $$('.category-chip').forEach((chip) => chip.classList.remove('active'));
+          return;
+        }
+        suggsEl.innerHTML = `<a href="${buildLearningSearchUrl(query)}">Search for "${query}"</a>`;
+        suggsEl.classList.add('show');
+      }, 180);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest(clickAwaySelector || '.search-wrap')) {
+        suggsEl.classList.remove('show');
+      }
+    });
   }
 
-  document.addEventListener('click', (event) => {
-    if (!event.target.closest('.search-wrap')) {
-      suggsEl.classList.remove('show');
+  if (buttonEl) {
+    buttonEl.style.cursor = 'pointer';
+    buttonEl.removeAttribute('aria-hidden');
+    buttonEl.addEventListener('click', runSearch);
+  }
+
+  const formEl = inputEl.closest('form');
+  if (formEl) {
+    formEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+      runSearch();
+    });
+  }
+}
+
+(function () {
+  const siteInput = document.querySelector('#siteSearch');
+  const siteSuggestions = document.querySelector('#suggestions');
+  const siteIcon = siteInput && siteInput.parentElement ? siteInput.parentElement.querySelector('.search-icon') : null;
+  setupSmartSearch(siteInput, siteSuggestions, siteIcon, '.nav-search-wrap');
+})();
+
+(function () {
+  const input = document.getElementById('heroSearch');
+  const suggsEl = document.getElementById('heroSuggestions');
+  const searchBtn = document.getElementById('heroSearchBtn');
+
+  if (input) {
+    const terms = [
+      'Microsoft Excel for accountants',
+      'Qualitative data analysis',
+      'Research methodology',
+      'Proposal and report writing',
+      'Monitoring & evaluation',
+      'Financial modelling',
+      'MSCE Mathematics classes',
+      'IGCSE English lessons',
+      'Data analysis with SPSS',
+      'Excel for business owners',
+    ];
+
+    let termIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    let typingTimer;
+
+    function typewriterTick() {
+      const current = terms[termIdx];
+      if (document.activeElement === input) {
+        typingTimer = setTimeout(typewriterTick, 500);
+        return;
+      }
+
+      if (!isDeleting) {
+        charIdx++;
+        input.placeholder = current.slice(0, charIdx);
+        if (charIdx === current.length) {
+          isDeleting = true;
+          typingTimer = setTimeout(typewriterTick, 1800);
+          return;
+        }
+      } else {
+        charIdx--;
+        input.placeholder = current.slice(0, charIdx);
+        if (charIdx === 0) {
+          isDeleting = false;
+          termIdx = (termIdx + 1) % terms.length;
+          typingTimer = setTimeout(typewriterTick, 350);
+          return;
+        }
+      }
+      typingTimer = setTimeout(typewriterTick, isDeleting ? 30 : 55);
     }
+
+    typewriterTick();
+    setupSmartSearch(input, suggsEl, searchBtn, '#heroSearchWrap');
+
+    $$('.category-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const term = chip.dataset.term;
+        if (!term) return;
+        $$('.category-chip').forEach((item) => item.classList.remove('active'));
+        chip.classList.add('active');
+        input.value = term;
+        clearTimeout(typingTimer);
+        performSmartSearchFrom(input);
+      });
+    });
+  }
+
+  $$('.nz-chip').forEach((tag) => {
+    tag.addEventListener('click', () => {
+      const term = (tag.dataset.term || tag.textContent).trim();
+      if (!term) return;
+      window.location.href = buildLearningSearchUrl(term);
+    });
+  });
+})();
+
+(function () {
+  $$('input[type="search"]').forEach((inputEl) => {
+    const parent = inputEl.parentElement;
+    const buttonEl = parent ? parent.querySelector('.search-icon, .nz-search-btn') : null;
+    const suggsEl = parent ? parent.querySelector('.suggestions') : null;
+    setupSmartSearch(inputEl, suggsEl, buttonEl, '.search-wrap');
+  });
+})();
+
+function cardMatchesSearch(card, query) {
+  const normalized = normalizedSearch(query);
+  const text = normalizedSearch(card.textContent);
+  const panel = card.closest('.tab-panel');
+  const panelId = panel ? normalizedSearch(panel.id) : '';
+
+  if (normalized.includes('bio') && text.includes('biology')) return true;
+  if (normalized.includes('math') && text.includes('mathematics')) return true;
+  if (normalized.includes('m&e') && text.includes('monitoring') && text.includes('evaluation')) return true;
+  if ((normalized.includes('igcse') || normalized.includes('igsce')) && panelId === 'igsce') return true;
+  if (normalized.includes('msce') && panelId === 'msce') return true;
+  return text.includes(normalized);
+}
+
+function setupSearchResultsPage() {
+  const query = new URLSearchParams(window.location.search).get('search');
+  if (!query) return;
+
+  const cards = $$('.training-card, .subject-card');
+  if (!cards.length) return;
+
+  const anchor = document.querySelector('.training-list') || document.querySelector('.tabs') || cards[0].parentElement;
+  const resultBar = document.createElement('div');
+  const resultText = document.createElement('span');
+  const seeAllButton = document.createElement('button');
+  resultBar.className = 'search-results-bar';
+  resultBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-weight:600;color:#230340;';
+  resultText.textContent = `Showing results for: ${query}`;
+  seeAllButton.type = 'button';
+  seeAllButton.className = 'btn secondary-cta search-see-all';
+  seeAllButton.style.cssText = 'height:36px;padding:0 16px;';
+  seeAllButton.textContent = 'See All';
+  resultBar.append(resultText, seeAllButton);
+  anchor.parentElement.insertBefore(resultBar, anchor);
+
+  const applyResults = () => {
+    cards.forEach((card) => {
+      card.style.display = cardMatchesSearch(card, query) ? '' : 'none';
+    });
+
+    const firstMatch = cards.find((card) => card.style.display !== 'none');
+    const panel = firstMatch && firstMatch.closest('.tab-panel');
+    if (panel) {
+      $$('.tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === panel.id));
+      $$('.tab-panel').forEach((item) => item.classList.toggle('active', item === panel));
+    }
+  };
+
+  applyResults();
+  resultBar.querySelector('.search-see-all').addEventListener('click', () => {
+    cards.forEach((card) => { card.style.display = ''; });
+    resultBar.remove();
   });
 }
 
-setupSearch('#siteSearch', '#suggestions');
-setupSearch('#heroSearch', '#heroSuggestions');
 
-const setupCategoryChips = () => {
-  const chips = $$('.category-chip');
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      const term = chip.dataset.term;
-      const heroSearch = $('#heroSearch');
-      if (heroSearch) {
-        heroSearch.value = term;
-        heroSearch.dispatchEvent(new Event('input'));
-        heroSearch.focus();
-      }
-    });
-  });
-};
-setupCategoryChips();
-
-// Scroll reveal animations removed.
 
 $$('.filter').forEach((button) => {
   button.addEventListener('click', () => {
@@ -107,24 +273,45 @@ const subjectIcons = {
   'Economics': 'assets/images/icons/money.png',
   'Social Studies': 'assets/images/icons/graduation-cap.png',
   'Bible Knowledge': 'assets/images/icons/open-book.png',
-  'French': 'assets/images/icons/open-book.png'
+  'French': 'assets/images/icons/open-book.png',
+  'English Language': 'assets/images/icons/open-book.png',
+  'English Literature': 'assets/images/icons/open-book.png',
+  'Combined Science': 'assets/images/icons/checked.png',
+  'Computer Science': 'assets/images/icons/laptop.png',
+  'Business Studies': 'assets/images/icons/money.png',
+  'Accounting': 'assets/images/icons/money.png',
+  'Commerce': 'assets/images/icons/money.png',
+  'Sociology': 'assets/images/icons/graduation-hat.png',
+  'Religious Studies': 'assets/images/icons/open-book.png',
+  'Art & Design': 'assets/images/icons/folder.png',
+  'Physical Education': 'assets/images/icons/targeting.png',
+  'Environmental Management': 'assets/images/icons/mountain.png'
 };
 const subjects = {
   msce: ['Mathematics', 'Biology', 'Physics', 'Chemistry', 'English', 'Geography', 'Agriculture', 'History', 'Computer Studies', 'Chichewa'],
-  igsce: ['Mathematics', 'Additional Mathematics', 'Physics', 'Chemistry', 'ICT', 'Psychology', 'Economics', 'English', 'Geography']
+  igsce: [
+    'English Language', 'English Literature', 'Mathematics', 'Additional Mathematics',
+    'Biology', 'Physics', 'Chemistry', 'Combined Science',
+    'ICT', 'Computer Science', 'Business Studies', 'Economics',
+    'Accounting', 'Commerce', 'Geography', 'History',
+    'Sociology', 'Psychology', 'Religious Studies', 'French',
+    'Art & Design', 'Physical Education', 'Environmental Management'
+  ]
 };
 Object.entries(subjects).forEach(([key, list]) => {
   const panel = document.getElementById(key);
   if (!panel) return;
   panel.innerHTML = list.map((subject) => `
     <article class="subject-card">
-      <div class="subject-icon"><img src="${rootPathPrefix}${subjectIcons[subject] || 'assets/images/icons/open-book.png'}" alt=""></div>
+      <div class="subject-card__image"><img src="${rootPathPrefix}assets/images/about top banner bg.webp" alt="${subject}"></div>
       <h3>${subject}</h3>
       <p>Interactive online ${subject} lessons with assignments, feedback, and exam-focused support.</p>
-      <a class="btn solid" href="${pagePathPrefix}register-msce-igsce.html" style="margin-top:14px;">Enroll Now</a>
+      <a class="btn solid" href="${pagePathPrefix}login.html?tab=signup&programme=MSCE" style="margin-top:14px;">Enroll Now</a>
     </article>
   `).join('');
 });
+
+setupSearchResultsPage();
 $$('.tab').forEach((button) => {
   button.addEventListener('click', () => {
     $$('.tab').forEach((tab) => tab.classList.remove('active'));
@@ -133,25 +320,6 @@ $$('.tab').forEach((button) => {
     document.getElementById(button.dataset.tab)?.classList.add('active');
   });
 });
-
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting || entry.target.dataset.done) return;
-    entry.target.dataset.done = 'true';
-    const target = Number(entry.target.dataset.count);
-    let current = 0;
-    const step = Math.max(1, Math.ceil(target / 60));
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        current = target;
-        clearInterval(timer);
-      }
-      entry.target.textContent = current.toLocaleString();
-    }, 24);
-  });
-}, { threshold: 0.4 });
-$$('[data-count]').forEach((counter) => counterObserver.observe(counter));
 
 const schoolForm = $('#schoolRegistrationForm');
 const professionalForm = $('#professionalRegistrationForm');
@@ -230,47 +398,38 @@ function closeDocumentPreview() {
   document.getElementById('documentPreviewModal')?.classList.remove('show');
 }
 
+const documentPreviewCloseBtn = document.getElementById('documentPreviewClose');
+const documentPreviewModal = document.getElementById('documentPreviewModal');
+
+documentPreviewCloseBtn?.addEventListener('click', closeDocumentPreview);
+documentPreviewModal?.addEventListener('click', (event) => {
+  if (event.target === documentPreviewModal) {
+    closeDocumentPreview();
+  }
+});
+
 function generateTrackingNumber(prefix = 'NZR') {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomPart = Math.floor(1000 + Math.random() * 9000);
   return `${prefix}-${datePart}-${randomPart}`;
 }
 
-/* =========================================================
-   REGISTRATION BACKEND (Google Apps Script)
-   Deploy backend/Code.gs as a Web App (see the setup notes at
-   the top of that file), then paste the deployed URL below.
-   Until this is set, submissions fall back to the mailto: flow.
-   ========================================================= */
-const NZERU_BACKEND_URL = 'PASTE_YOUR_DEPLOYED_APPS_SCRIPT_URL_HERE';
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result); // "data:<mime>;base64,<data>"
+    reader.onload = () => resolve(reader.result); 
     reader.onerror = () => reject(new Error('Could not read the uploaded file.'));
     reader.readAsDataURL(file);
   });
 }
 
 function sendToNzeruBackend(payload) {
-  if (!NZERU_BACKEND_URL || NZERU_BACKEND_URL.includes('PASTE_YOUR_DEPLOYED')) {
-    return Promise.reject(new Error('Backend URL not configured yet.'));
+  if (!window.NzeruAPI || !NzeruAPI.submitApplication) {
+    return Promise.reject(new Error('Firebase application backend is not ready.'));
   }
-  // Content-Type: text/plain keeps this a "simple request" so the browser
-  // skips a CORS preflight (Apps Script web apps don't handle OPTIONS well).
-  return fetch(NZERU_BACKEND_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      if (!data.success) throw new Error(data.message || 'Submission failed.');
-      return data;
-    });
+  return NzeruAPI.submitApplication(payload);
 }
-
 function collectFormValues(form) {
   if (!form) return {};
   const formData = new FormData(form);
@@ -303,6 +462,21 @@ function goToStep(form, stepIndex) {
 function validateStep(form, stepIndex) {
   const step = form.querySelector(`.form-step[data-step="${stepIndex}"]`);
   if (!step) return true;
+
+  if (form.id === 'schoolRegistrationForm' && stepIndex === 1) {
+    const programme = form.querySelector('input[name="programme"]:checked')?.value || '';
+    const classValue = form.querySelector('select[name="classId"]')?.value || '';
+    if (!programme) {
+      alert('Please select your programme.');
+      return false;
+    }
+    if (!classValue) {
+      alert('Please select your class.');
+      return false;
+    }
+    return true;
+  }
+
   const requiredFields = step.querySelectorAll('[required]');
   let isValid = true;
   requiredFields.forEach((field) => {
@@ -338,7 +512,58 @@ function validateStep(form, stepIndex) {
 }
 
 const calculateSchoolFee = (compulsoryCount, extraCount) => 30000 + (extraCount * 10000);
-const calculateProfessionalFee = (course) => 50000;
+
+let dynamicTrainingsList = [];
+
+async function getOrFetchTrainings(forceRefresh = false) {
+  if (!forceRefresh && dynamicTrainingsList.length > 0) return dynamicTrainingsList;
+  if (typeof NzeruAPI !== 'undefined' && typeof NzeruAPI.getTrainings === 'function') {
+    try {
+      dynamicTrainingsList = await NzeruAPI.getTrainings();
+    } catch (e) {
+      console.warn('[NZERU] Could not fetch dynamic trainings via NzeruAPI:', e);
+    }
+  }
+  if (!dynamicTrainingsList || dynamicTrainingsList.length === 0) {
+    dynamicTrainingsList = [
+      { trainingId: 'microsoft-excel', title: 'Microsoft Excel', description: 'Build spreadsheets, dashboards, formulas, and reporting confidence for business and research.', duration: '4 weeks', fees: 50000, category: 'business', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/professional-dev-banner.webp' },
+      { trainingId: 'research-methodology', title: 'Research Methodology', description: 'Learn proposals, ethics, sampling, data handling, analysis and report writing.', duration: '6 weeks', fees: 50000, category: 'research', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/subjects-banner.webp' },
+      { trainingId: 'monitoring-evaluation', title: 'Monitoring & Evaluation', description: 'Design indicators, track progress, and communicate project evidence effectively.', duration: '5 weeks', fees: 50000, category: 'management', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/why-choose-us.webp' },
+      { trainingId: 'data-analysis', title: 'Data Analysis', description: 'Turn raw data into clear, actionable insights using practical analysis workflows.', duration: '5 weeks', fees: 50000, category: 'research', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/professional-dev-banner.webp' },
+      { trainingId: 'proposal-writing', title: 'Proposal Writing', description: 'Create persuasive proposals, professional reports, and structured research documents.', duration: '3 weeks', fees: 50000, category: 'research', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/subjects-banner.webp' },
+      { trainingId: 'project-management', title: 'Project Management', description: 'Plan, coordinate, and deliver projects on time with practical tools and frameworks.', duration: '6 weeks', fees: 50000, category: 'management', status: 'published', isCustomTraining: false, imageUrl: '../assets/images/why-choose-us.webp' }
+    ];
+  }
+  return dynamicTrainingsList;
+}
+
+function calculateProfessionalFee(courses) {
+  if (!courses) return 0;
+  let courseList = [];
+  if (Array.isArray(courses)) {
+    courseList = courses;
+  } else if (typeof courses === 'string') {
+    courseList = courses.split(',').map(s => s.trim()).filter(Boolean);
+  }
+  if (courseList.length === 0) return 0;
+
+  let total = 0;
+  courseList.forEach(cName => {
+    const normalized = String(cName).toLowerCase().trim();
+    const found = dynamicTrainingsList.find(t => 
+      (t.title && t.title.toLowerCase().trim() === normalized) ||
+      (t.trainingId && t.trainingId.toLowerCase().trim() === normalized) ||
+      (t.id && t.id.toLowerCase().trim() === normalized) ||
+      normalized.includes((t.title || '').toLowerCase().trim())
+    );
+    if (found && found.fees !== undefined && !isNaN(Number(found.fees))) {
+      total += Number(found.fees);
+    } else {
+      total += 50000;
+    }
+  });
+  return total;
+}
 
 function getSelectedCompulsorySubjects(form) {
   const picker = form.querySelector('#compulsorySubjectsPicker');
@@ -428,7 +653,8 @@ const handleFileUpload = (files, preview, input, onUploadSuccess) => {
       };
       reader.readAsDataURL(file);
     } else {
-      preview.innerHTML = `<div style="padding:12px;background:#f2e9ff;border-radius:8px;text-align:center;">📄 PDF uploaded: ${file.name}</div>`;
+      preview.innerHTML = `<div style="padding:12px;background:#f2e9ff;border-radius:8px;text-align:center;"><i data-lucide="file-text" style="width:16px;height:16px;vertical-align:middle;"></i> PDF uploaded: ${file.name}</div>`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
   }
 
@@ -518,9 +744,7 @@ function buildSchoolApplicationDocument(data) {
   `;
 }
 
-/* =========================================================
-   LIVE INVOICE RENDERING — SCHOOL
-   ========================================================= */
+
 
 function renderSchoolInvoice(form) {
   const values = collectFormValues(form);
@@ -529,11 +753,11 @@ function renderSchoolInvoice(form) {
   const programme = form.querySelector('input[name="programme"]:checked')?.value || 'Not selected';
   const fee = calculateSchoolFee(compulsorySubjects.length, extraSubjects.length);
 
-  // Update live fee badge in subject step
+  
   const liveFeeEl = document.getElementById('schoolLiveFee');
   if (liveFeeEl) liveFeeEl.textContent = formatMoney(fee);
 
-  // Build invoice body
+  
   const invoiceBody = document.getElementById('schoolInvoiceBody');
   const invoiceTotal = document.getElementById('schoolInvoiceTotal');
 
@@ -566,7 +790,7 @@ function renderSchoolInvoice(form) {
 
   if (invoiceTotal) invoiceTotal.textContent = `${formatMoney(fee)}/month`;
 
-  // Also update the old summary boxes for backward compat
+  
   const feeSummaryEl = document.getElementById('schoolFeeSummary');
   const finalSummaryEl = document.getElementById('schoolFinalSummary');
 
@@ -586,34 +810,30 @@ function renderSchoolInvoice(form) {
   return { values, compulsorySubjects, extraSubjects, fee, programme };
 }
 
-/* =========================================================
-   LIVE INVOICE RENDERING — PROFESSIONAL
-   ========================================================= */
 
-const PROFESSIONAL_COURSES = [
-  { name: 'Microsoft Excel Training', duration: '4 Weeks', mode: 'Online' },
-  { name: 'Research Methodology',     duration: '6 Weeks', mode: 'Online' },
-  { name: 'Monitoring & Evaluation',  duration: '5 Weeks', mode: 'Online' },
-  { name: 'Data Analysis',            duration: '4 Weeks', mode: 'Online' },
-  { name: 'Proposal Writing',         duration: '3 Weeks', mode: 'Online' },
-  { name: 'Project Management',       duration: '6 Weeks', mode: 'Online' },
-];
 
-function buildCourseCards(form) {
+async function buildCourseCards(form, preselectedCourse) {
   const grid = document.getElementById('courseSelectGrid');
   if (!grid) return;
 
-  grid.innerHTML = PROFESSIONAL_COURSES.map((course) => `
-    <div class="course-select-card" data-course="${escapeHtml(course.name)}">
+  const trainings = await getOrFetchTrainings();
+  const published = trainings.filter(t => t.status === 'published' || t.status === 'Published' || !t.status || t.status !== 'draft');
+
+  grid.innerHTML = published.map((course) => `
+    <div class="course-select-card" 
+         data-course="${escapeHtml(course.title)}" 
+         data-fee="${course.fees || 50000}" 
+         data-id="${escapeHtml(course.trainingId || course.id || '')}"
+         data-custom="${course.isCustomTraining ? 'true' : 'false'}">
       <div class="csc-check">
         <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>
-      <p class="csc-name">${escapeHtml(course.name)}</p>
+      <p class="csc-name">${escapeHtml(course.title)}</p>
       <div class="csc-meta">
-        <span class="csc-badge">⏱ ${escapeHtml(course.duration)}</span>
-        <span class="csc-badge">💻 ${escapeHtml(course.mode)}</span>
+        <span class="csc-badge"><i data-lucide="clock" style="width:16px;height:16px;vertical-align:middle;"></i> ${escapeHtml(course.duration || 'Flexible')}</span>
+        <span class="csc-badge"><i data-lucide="monitor" style="width:16px;height:16px;vertical-align:middle;"></i> Online</span>
       </div>
-      <p class="csc-price">MWK 50,000</p>
+      <p class="csc-price">${formatMoney(course.fees || 50000)}</p>
     </div>
   `).join('');
 
@@ -623,16 +843,49 @@ function buildCourseCards(form) {
 
   grid.querySelectorAll('.course-select-card').forEach((card) => {
     card.addEventListener('click', () => {
-      grid.querySelectorAll('.course-select-card').forEach((c) => c.classList.remove('selected'));
-      card.classList.add('selected');
-      const courseName = card.dataset.course;
-      if (selectedInput) selectedInput.value = courseName;
-      if (liveFeeEl) liveFeeEl.textContent = 'MWK 50,000';
-      if (nextBtn) nextBtn.disabled = false;
-      // Trigger change so summary updates
+      card.classList.toggle('selected');
+      const selectedCards = Array.from(grid.querySelectorAll('.course-select-card.selected'));
+      const selectedTitles = selectedCards.map((c) => c.dataset.course);
+      const totalFee = selectedCards.reduce((sum, c) => sum + Number(c.dataset.fee || 50000), 0);
+      if (selectedInput) selectedInput.value = selectedTitles.join(', ');
+      if (liveFeeEl) liveFeeEl.textContent = formatMoney(totalFee);
+      if (nextBtn) nextBtn.disabled = selectedCards.length === 0;
       selectedInput?.dispatchEvent(new Event('change', { bubbles: true }));
     });
   });
+
+  if (preselectedCourse) {
+    selectProfessionalCourse(preselectedCourse);
+  }
+}
+
+function getQueryParam(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function selectProfessionalCourse(courseName) {
+  if (!courseName) return false;
+
+  const grid = document.getElementById('courseSelectGrid');
+  const selectedInput = document.getElementById('selectedCourseInput');
+  const liveFeeEl = document.getElementById('proLiveFee');
+  const nextBtn = document.getElementById('pdCourseNext');
+  if (!grid || !selectedInput) return false;
+
+  const targetCard = Array.from(grid.querySelectorAll('.course-select-card')).find((card) => {
+    return card.dataset.course?.toLowerCase() === courseName.toLowerCase();
+  });
+
+  if (!targetCard) return false;
+
+  grid.querySelectorAll('.course-select-card').forEach((card) => card.classList.remove('selected'));
+  targetCard.classList.add('selected');
+  selectedInput.value = targetCard.dataset.course;
+  const feeVal = Number(targetCard.dataset.fee || calculateProfessionalFee(targetCard.dataset.course));
+  if (liveFeeEl) liveFeeEl.textContent = formatMoney(feeVal);
+  if (nextBtn) nextBtn.disabled = false;
+  selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
 }
 
 function renderProfessionalInvoice(form) {
@@ -683,12 +936,10 @@ function renderProfessionalInvoice(form) {
   return { values, fee, course, mode };
 }
 
-/* =========================================================
-   SHOW SUCCESS SCREEN
-   ========================================================= */
+
 
 function showSuccessScreen(screenId, refNumber, paymentOption, appDoc, invoiceDoc, formEl) {
-  // Hide form
+  
   if (formEl) formEl.style.display = 'none';
 
   const screen = document.getElementById(screenId);
@@ -697,11 +948,11 @@ function showSuccessScreen(screenId, refNumber, paymentOption, appDoc, invoiceDo
   screen.classList.add('show');
   screen.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  // Reference number
+  
   const refEl = screen.querySelector('[id$="RefNumber"]');
   if (refEl) refEl.textContent = refNumber;
 
-  // Payment status badge
+  
   const badgeWrap = screen.querySelector('[id$="PaymentBadgeWrap"]');
   if (badgeWrap) {
     const isPaid = paymentOption === 'now';
@@ -713,21 +964,142 @@ function showSuccessScreen(screenId, refNumber, paymentOption, appDoc, invoiceDo
   }
 }
 
-/* =========================================================
-   SETUP SCHOOL FORM
-   ========================================================= */
+let schoolClassOptionsCache = [];
+
+async function loadSchoolClassOptions() {
+  if (!db || typeof db.collection !== 'function') return [];
+  try {
+    const classesRef = db.collection('classes');
+    const snap = await classesRef.get();
+    if (snap && !snap.empty) {
+      schoolClassOptionsCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    } else {
+      const seededDefaults = [
+        { id: 'form1', name: 'Form 1', programme: 'MSCE', type: 'MSCE' },
+        { id: 'form2', name: 'Form 2', programme: 'MSCE', type: 'MSCE' },
+        { id: 'form3', name: 'Form 3', programme: 'MSCE', type: 'MSCE' },
+        { id: 'form4', name: 'Form 4', programme: 'MSCE', type: 'MSCE' },
+        { id: 'grade6', name: 'Grade 6', programme: 'IGSCE', type: 'IGSCE' },
+        { id: 'grade7', name: 'Grade 7', programme: 'IGSCE', type: 'IGSCE' },
+        { id: 'grade8', name: 'Grade 8', programme: 'IGSCE', type: 'IGSCE' },
+        { id: 'grade9', name: 'Grade 9', programme: 'IGSCE', type: 'IGSCE' }
+      ];
+      await Promise.all(seededDefaults.map((item) => classesRef.doc(item.id).set({
+        ...item,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(() => {})));
+      schoolClassOptionsCache = seededDefaults;
+    }
+  } catch (error) {
+    console.warn('[NZERU] Unable to load classes for registration.', error);
+    schoolClassOptionsCache = [];
+  }
+  return schoolClassOptionsCache;
+}
+
+function renderSchoolClassOptions(programmeType = 'MSCE') {
+  const classSelect = schoolForm?.querySelector('select[name="classId"]');
+  if (!classSelect) return;
+
+  const programme = String(programmeType || 'MSCE').trim().toLowerCase();
+  let matchingOptions = schoolClassOptionsCache.filter((item) => {
+    const programmeText = String(item.programme || item.type || item.category || '').toLowerCase();
+    const nameText = String(item.name || item.className || item.id || '').toLowerCase();
+    const idText = String(item.id || '').toLowerCase();
+    if (programme.includes('igsce')) {
+      return programmeText.includes('igsce') || nameText.includes('grade') || idText.includes('grade') || programmeText.includes('cambridge');
+    }
+    return programmeText.includes('msce') || nameText.includes('form') || idText.includes('form') || programmeText.includes('secondary');
+  });
+
+  if (matchingOptions.length === 0 && schoolClassOptionsCache.length > 0) {
+    matchingOptions = schoolClassOptionsCache;
+  }
+
+  const currentValue = classSelect.value;
+  classSelect.innerHTML = '<option value="">Select Class</option>' + (matchingOptions.length > 0
+    ? matchingOptions.map((item) => `<option value="${escapeHtml(String(item.id || '').trim())}">${escapeHtml(String(item.name || item.id || 'Class'))}</option>`).join('')
+    : '<option value="">No classes available yet</option>');
+
+  if (currentValue && classSelect.querySelector(`option[value="${currentValue}"]`)) {
+    classSelect.value = currentValue;
+  }
+}
+
+
 
 function setupSchoolForm() {
   if (!schoolForm) return;
   const storageKey = 'nzeruSchoolDraft';
 
-  // ────── SUBJECT PICKERS POPULATION & HANDLING ──────
+  
+  const prefillProfileData = async () => {
+    try {
+      if (typeof NzeruRoleManager !== 'undefined' && NzeruRoleManager.getSignedInProfile) {
+        const profile = await NzeruRoleManager.getSignedInProfile();
+        if (profile) {
+          const pType = profile.programmeType || profile.programme || '';
+          if (pType) {
+            const progRadios = schoolForm.querySelectorAll('input[name="programme"]');
+            progRadios.forEach(r => {
+              if (r.value.toLowerCase() === pType.toLowerCase() || 
+                 (pType.toLowerCase().includes('igcse') && r.value === 'IGSCE') || 
+                 (pType.toLowerCase().includes('msce') && r.value === 'MSCE')) {
+                r.checked = true;
+              }
+              r.disabled = true; 
+              r.parentElement.style.opacity = '0.7'; 
+            });
+            
+            const activeRadio = schoolForm.querySelector('input[name="programme"]:checked');
+            if(activeRadio) activeRadio.dispatchEvent(new Event('change'));
+          }
+
+          const classId = profile.classId || profile.classIds?.[0] || '';
+          if (classId) {
+            const classSelect = schoolForm.querySelector('select[name="classId"]');
+            if (classSelect) {
+              
+              setTimeout(() => {
+                if(!classSelect.querySelector(`option[value="${classId}"]`)) {
+                   const opt = document.createElement('option');
+                   opt.value = classId;
+                   opt.textContent = classId.toUpperCase();
+                   classSelect.appendChild(opt);
+                }
+                classSelect.value = classId;
+                classSelect.disabled = true;
+              }, 500);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Error prefilling form:', e);
+    }
+  };
+  
+  if (typeof firebase !== 'undefined' && firebase.auth) {
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) prefillProfileData();
+    });
+  }
+
+
+  const refreshSchoolClassOptions = async () => {
+    const programme = schoolForm.querySelector('input[name="programme"]:checked')?.value || 'MSCE';
+    await loadSchoolClassOptions();
+    renderSchoolClassOptions(programme);
+  };
+
+  
   const renderSubjectPickers = () => {
     const programme = schoolForm.querySelector('input[name="programme"]:checked')?.value || '';
     const isIgsce = programme.includes('IGSCE');
     const list = isIgsce ? subjects.igsce : subjects.msce;
 
-    // Show/hide IGSCE Level Block
+    
     const igsceBlock = document.getElementById('igsceLevelBlock');
     if (igsceBlock) {
       igsceBlock.style.display = isIgsce ? 'block' : 'none';
@@ -740,17 +1112,17 @@ function setupSchoolForm() {
 
     if (!compPicker || !extraPicker) return;
 
-    // Clear previous
+    
     compPicker.innerHTML = '';
     extraPicker.innerHTML = '';
 
-    // Render Compulsory Pickers
+    
     list.forEach(subject => {
       const opt = document.createElement('div');
       opt.className = 'subject-option';
       opt.dataset.subject = subject;
       opt.innerHTML = `
-        <div class="check-pill">✓</div>
+        <div class="check-pill"><i data-lucide="check" style="width:16px;height:16px;vertical-align:middle;"></i></div>
         <span>${subject}</span>
       `;
       opt.addEventListener('click', () => {
@@ -783,7 +1155,7 @@ function setupSchoolForm() {
       btnGoToExtra.disabled = selectedCompulsory.length !== 6;
     }
 
-    // Now update Extra Subjects Picker
+    
     const extraPicker = document.getElementById('extraSubjectsPicker');
     if (!extraPicker) return;
 
@@ -791,7 +1163,7 @@ function setupSchoolForm() {
     const isIgsce = programme.includes('IGSCE');
     const list = isIgsce ? subjects.igsce : subjects.msce;
 
-    // Clear and re-render only non-compulsory subjects
+    
     extraPicker.innerHTML = '';
     list.forEach(subject => {
       if (selectedCompulsory.includes(subject)) return;
@@ -800,7 +1172,7 @@ function setupSchoolForm() {
       opt.className = 'subject-option';
       opt.dataset.subject = subject;
       opt.innerHTML = `
-        <div class="check-pill">✓</div>
+        <div class="check-pill"><i data-lucide="check" style="width:16px;height:16px;vertical-align:middle;"></i></div>
         <span>${subject}</span>
       `;
       opt.addEventListener('click', () => {
@@ -810,7 +1182,7 @@ function setupSchoolForm() {
       extraPicker.appendChild(opt);
     });
 
-    // Render locked compulsory badges
+    
     const lockedContainer = document.getElementById('lockedCompulsoryBadges');
     if (lockedContainer) {
       lockedContainer.innerHTML = selectedCompulsory.map(subject => `
@@ -845,8 +1217,8 @@ function setupSchoolForm() {
 
   const programmeRadios = schoolForm.querySelectorAll('input[name="programme"]');
   programmeRadios.forEach(radio => {
-    radio.addEventListener('change', () => {
-      // Reset selections
+    radio.addEventListener('change', async () => {
+      
       const compPicker = document.getElementById('compulsorySubjectsPicker');
       const extraPicker = document.getElementById('extraSubjectsPicker');
       if (compPicker) {
@@ -856,10 +1228,11 @@ function setupSchoolForm() {
         extraPicker.querySelectorAll('.subject-option').forEach(opt => opt.classList.remove('selected'));
       }
       renderSubjectPickers();
+      await refreshSchoolClassOptions();
     });
   });
 
-  // ────── SUBJECT PHASE NAVIGATION ──────
+  
   const btnGoToExtra = document.getElementById('btnGoToExtra');
   const btnBackToCompulsory = document.getElementById('btnBackToCompulsory');
   const compulsoryPhaseContainer = document.getElementById('compulsoryPhaseContainer');
@@ -881,7 +1254,7 @@ function setupSchoolForm() {
     }
   });
 
-  // ────── FORM STEP NAVIGATION ──────
+  
   const nextStepButtons = schoolForm.querySelectorAll('.next-step');
   const prevStepButtons = schoolForm.querySelectorAll('.prev-step');
 
@@ -890,12 +1263,12 @@ function setupSchoolForm() {
       e.preventDefault();
       const currentStep = Number(schoolForm.dataset.currentStep || 0);
 
-      // Validate current step before advancing
+      
       if (!validateStep(schoolForm, currentStep)) {
         return;
       }
 
-      // Special handling for step 0 (consent)
+      
       if (currentStep === 0) {
         const consentCheckbox = schoolForm.querySelector('input[name="consent"]');
         if (!consentCheckbox?.checked) {
@@ -904,7 +1277,7 @@ function setupSchoolForm() {
         }
       }
 
-      // Move to next step
+      
       goToStep(schoolForm, currentStep + 1);
       renderSchoolInvoice(schoolForm);
     });
@@ -918,7 +1291,7 @@ function setupSchoolForm() {
     });
   });
 
-  // ────── PAYMENT OPTION SELECTION ──────
+  
   const paymentCards = schoolForm.querySelectorAll('.payment-option-card');
   const payNowDetails = document.getElementById('schoolPayNowDetails');
   const payLaterNotice = document.getElementById('schoolPayLaterCard');
@@ -950,7 +1323,7 @@ function setupSchoolForm() {
     });
   });
 
-  // ────── COPY PAYMENT DETAILS ──────
+  
   const copyButtons = schoolForm.querySelectorAll('.copy-btn');
   copyButtons.forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -958,7 +1331,7 @@ function setupSchoolForm() {
       const text = btn.dataset.copy;
       navigator.clipboard.writeText(text).then(() => {
         const originalText = btn.textContent;
-        btn.textContent = '✓ Copied!';
+        btn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;vertical-align:middle;"></i> Copied!';
         setTimeout(() => {
           btn.textContent = originalText;
         }, 2000);
@@ -966,7 +1339,7 @@ function setupSchoolForm() {
     });
   });
 
-  // ────── DRAG & DROP FILE UPLOAD ──────
+  
   setupDragDrop(
     document.getElementById('schoolDragDropZone'),
     schoolForm.querySelector('input[name="schoolReceipt"]'),
@@ -978,7 +1351,7 @@ function setupSchoolForm() {
     }
   );
 
-  // ────── DOCUMENT DOWNLOAD & PREVIEW ──────
+  
   const setupDocumentHandlers = () => {
     const viewAppBtn = document.getElementById('schoolViewAppForm');
     const viewInvBtn = document.getElementById('schoolViewInvoice');
@@ -1109,12 +1482,12 @@ function setupSchoolForm() {
 
   setupDocumentHandlers();
 
-  // ────── FINAL SUBMIT ──────
+  
   const submitBtn = document.getElementById('schoolSubmitBtn');
-  const emailFallbackBtn = document.getElementById('schoolEmailFallbackBtn');
 
   submitBtn?.addEventListener('click', async (e) => {
     e.preventDefault();
+    if (submitBtn.disabled) return;
     const values = collectFormValues(schoolForm);
     const selectedPayment = schoolForm.querySelector('.payment-option-card.selected')?.dataset.option || 'now';
     const receiptInput = schoolForm.querySelector('input[name="schoolReceipt"]');
@@ -1129,20 +1502,26 @@ function setupSchoolForm() {
     const extraSubjects = getSelectedExtraSubjects(schoolForm);
     const fee = calculateSchoolFee(compulsorySubjects.length, extraSubjects.length);
     const programme = schoolForm.querySelector('input[name="programme"]:checked')?.value || '';
-    const refNumber = generateTrackingNumber('NZR');
+  const classId = schoolForm.querySelector('select[name="classId"]')?.value || '';
+  const refNumber = generateTrackingNumber('NZR');
 
-    delete values.schoolReceipt; // strip the raw File object — not JSON-safe, sent separately as base64
+  delete values.schoolReceipt; 
 
-    const payload = {
+  const payload = {
       formType: 'school',
       ...values,
       programme: programme,
+      programmeType: programme,
+      classId: classId,
+      selectedClassId: classId,
       compulsorySubjects: compulsorySubjects,
       extraSubjects: extraSubjects,
+      selectedSubjects: [...compulsorySubjects, ...extraSubjects],
       fee: fee,
       applicationNumber: refNumber,
       paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending',
-      submittedAt: new Date().toISOString()
+      applicationStatus: 'pending',
+      status: 'Pending',
     };
 
     const originalLabel = submitBtn.textContent;
@@ -1152,9 +1531,6 @@ function setupSchoolForm() {
     const appDoc = `Application for ${values.studentName} - ${programme}`;
     const invoiceDoc = `Invoice - ${formatMoney(fee)}`;
 
-    // Keep a local copy too, so the demo dashboard still has something to show
-    NzeruAPI.submitApplication(payload).catch(() => {});
-
     try {
       if (receiptFile) {
         payload.receiptBase64 = await fileToBase64(receiptFile);
@@ -1162,49 +1538,89 @@ function setupSchoolForm() {
       }
 
       await sendToNzeruBackend(payload);
-
-      // Automatic path succeeded — application, invoice, and receipt are
-      // already emailed to NZERU and to the applicant. No manual step needed.
+      try {
+        if (typeof db !== 'undefined' && payload.applicationNumber) {
+          db.collection('invoices').doc(payload.applicationNumber).set({
+            applicationNumber: payload.applicationNumber,
+            studentName: values.studentName || values.fullName || '',
+            studentEmail: values.studentEmail || values.email || '',
+            programmeType: programme,
+            classId: classId,
+            selectedSubjects: payload.selectedSubjects || [],
+            totalAmount: fee,
+            amount: fee,
+            paymentStatus: 'Paid',
+            status: 'Paid',
+            paymentDate: firebase.firestore.FieldValue.serverTimestamp(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(function(){});
+        }
+      } catch (_) {}
       showSuccessScreen('schoolSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, schoolForm);
     } catch (err) {
-      console.error('Automatic submission failed, falling back to email draft:', err);
-
-      showSuccessScreen('schoolSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, schoolForm);
-
-      // Fallback: prefill an email draft. The applicant must still attach
-      // the downloaded application/invoice and press send themselves.
-      const emailSubject = `NZERU School Application - ${refNumber}`;
-      const emailBody = `Dear Admissions Team,\n\nPlease find attached my school application for ${programme}.\n\nApplication Reference: ${refNumber}\nStudent Name: ${values.studentName}\nEmail: ${values.studentEmail}\nPhone: ${values.studentPhone}\n\nThank you.\n\nBest regards,\n${values.studentName}`;
-      const mailtoLink = `mailto:nzerueducationhub@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-      window.location.href = mailtoLink;
-      if (emailFallbackBtn) {
-        emailFallbackBtn.href = mailtoLink;
-      }
+      console.error('Submission failed:', err);
+      alert('An error occurred during submission. Please try again.');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalLabel;
     }
   });
 
-  // ────── INIT FORM STATE ──────
+  
   schoolForm.dataset.currentStep = 0;
   updateProgress(schoolForm);
   renderSubjectPickers();
+  refreshSchoolClassOptions().catch(() => {});
   renderSchoolInvoice(schoolForm);
 }
 
-/* =========================================================
-   SETUP PROFESSIONAL FORM
-   ========================================================= */
+
 
 function setupProfessionalForm() {
   if (!professionalForm) return;
   const storageKey = 'nzeruProfessionalDraft';
 
-  // Initialize course cards on page load
-  buildCourseCards(professionalForm);
+  
+  const prefillProfessionalProfileData = async () => {
+    try {
+      if (typeof NzeruRoleManager !== 'undefined' && NzeruRoleManager.getSignedInProfile) {
+        const profile = await NzeruRoleManager.getSignedInProfile();
+        if (profile) {
+          const classId = profile.classId || profile.classIds?.[0] || '';
+          if (classId) {
+            const classSelect = professionalForm.querySelector('select[name="classId"]');
+            if (classSelect) {
+              setTimeout(() => {
+                if(!classSelect.querySelector(`option[value="${classId}"]`)) {
+                   const opt = document.createElement('option');
+                   opt.value = classId;
+                   opt.textContent = classId.toUpperCase();
+                   classSelect.appendChild(opt);
+                }
+                classSelect.value = classId;
+                classSelect.disabled = true;
+              }, 500);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Error prefilling professional form:', e);
+    }
+  };
+  
+  if (typeof firebase !== 'undefined' && firebase.auth) {
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) prefillProfessionalProfileData();
+    });
+  }
+  const urlCourse = getQueryParam('course')?.trim();
+  const selectedInput = professionalForm.querySelector('#selectedCourseInput');
 
-  // ────── FORM STEP NAVIGATION ──────
+  
+  buildCourseCards(professionalForm, urlCourse);
+
+  
   const nextStepButtons = professionalForm.querySelectorAll('.next-step');
   const prevStepButtons = professionalForm.querySelectorAll('.prev-step');
 
@@ -1213,12 +1629,12 @@ function setupProfessionalForm() {
       e.preventDefault();
       const currentStep = Number(professionalForm.dataset.currentStep || 0);
       
-      // Validate current step before advancing
+      
       if (!validateStep(professionalForm, currentStep)) {
         return;
       }
 
-      // Special handling for step 0 (consent)
+      
       if (currentStep === 0) {
         const consentCheckbox = professionalForm.querySelector('input[name="consent"]');
         if (!consentCheckbox?.checked) {
@@ -1227,8 +1643,12 @@ function setupProfessionalForm() {
         }
       }
 
-      // Move to next step
-      goToStep(professionalForm, currentStep + 1);
+      
+      if (currentStep === 1 && urlCourse && selectedInput?.value) {
+        goToStep(professionalForm, 3);
+      } else {
+        goToStep(professionalForm, currentStep + 1);
+      }
       renderProfessionalSummary(professionalForm);
       renderProfessionalInvoice(professionalForm);
     });
@@ -1242,7 +1662,7 @@ function setupProfessionalForm() {
     });
   });
 
-  // ────── LEARNING MODE SELECTION ──────
+  
   const learningModeCards = professionalForm.querySelectorAll('.learning-mode-card');
   const modeInput = professionalForm.querySelector('input[name="learningMode"]');
 
@@ -1257,7 +1677,7 @@ function setupProfessionalForm() {
     });
   });
 
-  // ────── PAYMENT OPTION SELECTION ──────
+  
   const paymentCards = professionalForm.querySelectorAll('.payment-option-card');
   const payNowDetails = document.getElementById('proPayNowDetails');
   const payLaterNotice = document.getElementById('proPayLaterNotice');
@@ -1274,7 +1694,7 @@ function setupProfessionalForm() {
         payNowDetails?.classList.add('show');
         payLaterNotice?.classList.remove('show');
         uploadZone?.classList.add('show');
-        // Enable continue button only if receipt is uploaded
+        
         const receipt = professionalForm.querySelector('input[name="professionalReceipt"]');
         paymentContinueBtn.disabled = !receipt?.value;
       } else {
@@ -1286,7 +1706,7 @@ function setupProfessionalForm() {
     });
   });
 
-  // ────── DRAG & DROP FILE UPLOAD ──────
+  
   setupDragDrop(
     document.getElementById('proDragDropZone'),
     professionalForm.querySelector('input[name="professionalReceipt"]'),
@@ -1296,7 +1716,7 @@ function setupProfessionalForm() {
     }
   );
 
-  // ────── COPY PAYMENT DETAILS ──────
+  
   const copyButtons = professionalForm.querySelectorAll('.copy-btn');
   copyButtons.forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -1304,7 +1724,7 @@ function setupProfessionalForm() {
       const text = btn.dataset.copy;
       navigator.clipboard.writeText(text).then(() => {
         const originalText = btn.textContent;
-        btn.textContent = '✓ Copied!';
+        btn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;vertical-align:middle;"></i> Copied!';
         setTimeout(() => {
           btn.textContent = originalText;
         }, 2000);
@@ -1312,7 +1732,7 @@ function setupProfessionalForm() {
     });
   });
 
-  // ────── DOCUMENT DOWNLOAD & PREVIEW ──────
+  
   const setupDocumentHandlers = () => {
     const viewAppBtn = document.getElementById('proViewAppForm');
     const viewInvBtn = document.getElementById('proViewInvoice');
@@ -1343,7 +1763,11 @@ function setupProfessionalForm() {
       URL.revokeObjectURL(url);
     };
 
+    const getDynamicFee = () => calculateProfessionalFee(professionalForm.querySelector('#selectedCourseInput')?.value || data.course);
+
     viewAppBtn?.addEventListener('click', () => {
+      const currentValues = collectFormValues(professionalForm);
+      const currentFee = calculateProfessionalFee(currentValues.course || data.course);
       const body = `
         <div class="top">
           <div>
@@ -1354,14 +1778,16 @@ function setupProfessionalForm() {
           <div class="meta"><p><strong>Application No:</strong> ${data.applicationNumber}<br><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</p></div>
         </div>
         <h2>Applicant Details</h2>
-        <p><strong>Full Name:</strong> ${escapeHtml(data.fullName || 'Pending')}<br><strong>Email:</strong> ${escapeHtml(data.email || 'Pending')}<br><strong>Phone:</strong> ${escapeHtml(data.phone || 'Pending')}<br><strong>Residence:</strong> ${escapeHtml(data.residence || 'Pending')}<br><strong>Occupation:</strong> ${escapeHtml(data.occupation || 'N/A')}</p>
+        <p><strong>Full Name:</strong> ${escapeHtml(currentValues.fullName || data.fullName || 'Pending')}<br><strong>Email:</strong> ${escapeHtml(currentValues.email || data.email || 'Pending')}<br><strong>Phone:</strong> ${escapeHtml(currentValues.phone || data.phone || 'Pending')}<br><strong>Residence:</strong> ${escapeHtml(currentValues.residence || data.residence || 'Pending')}<br><strong>Occupation:</strong> ${escapeHtml(currentValues.occupation || data.occupation || 'N/A')}</p>
         <h2>Course Information</h2>
-        <p><strong>Course:</strong> ${escapeHtml(data.course || 'Pending')}<br><strong>Learning Mode:</strong> ${escapeHtml(data.learningMode || 'Online (Self-Paced)')}<br><strong>Fee:</strong> MWK 50,000</p>
+        <p><strong>Course:</strong> ${escapeHtml(currentValues.course || data.course || 'Pending')}<br><strong>Learning Mode:</strong> ${escapeHtml(currentValues.learningMode || data.learningMode || 'Online (Self-Paced)')}<br><strong>Fee:</strong> ${formatMoney(currentFee)}</p>
       `;
       showDocumentPreview('Application Form', body);
     });
 
     viewInvBtn?.addEventListener('click', () => {
+      const currentValues = collectFormValues(professionalForm);
+      const currentFee = calculateProfessionalFee(currentValues.course || data.course);
       const body = `
         <div class="top">
           <div>
@@ -1372,13 +1798,13 @@ function setupProfessionalForm() {
           <div class="meta"><p><strong>Invoice Date:</strong> ${new Date().toLocaleDateString('en-GB')}</p></div>
         </div>
         <h2>Bill To</h2>
-        <p><strong>${escapeHtml(data.fullName || 'Applicant')}</strong><br>${escapeHtml(data.email || '')}<br>${escapeHtml(data.phone || '')}</p>
+        <p><strong>${escapeHtml(currentValues.fullName || data.fullName || 'Applicant')}</strong><br>${escapeHtml(currentValues.email || data.email || '')}<br>${escapeHtml(currentValues.phone || data.phone || '')}</p>
         <table>
           <thead><tr><th>Description</th><th>Amount</th></tr></thead>
           <tbody>
-            <tr><td>${escapeHtml(data.course || 'Professional Development Course')}</td><td>MWK 50,000</td></tr>
+            <tr><td>${escapeHtml(currentValues.course || data.course || 'Professional Development Course')}</td><td>${formatMoney(currentFee)}</td></tr>
           </tbody>
-          <tfoot class="total-row"><tr><td>Total Due</td><td>MWK 50,000</td></tr></tfoot>
+          <tfoot class="total-row"><tr><td>Total Due</td><td>${formatMoney(currentFee)}</td></tr></tfoot>
         </table>
         <div class="note"><strong>Payment Instructions:</strong> Please make payment to one of the accounts provided in your application and upload the receipt to complete your registration.</div>
       `;
@@ -1387,6 +1813,8 @@ function setupProfessionalForm() {
 
     downloadAppBtn?.addEventListener('click', (e) => {
       e.preventDefault();
+      const currentValues = collectFormValues(professionalForm);
+      const currentFee = calculateProfessionalFee(currentValues.course || data.course);
       const body = `
         <div class="top">
           <div>
@@ -1397,9 +1825,9 @@ function setupProfessionalForm() {
           <div class="meta"><p><strong>Application No:</strong> ${data.applicationNumber}<br><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</p></div>
         </div>
         <h2>Applicant Details</h2>
-        <p><strong>Full Name:</strong> ${escapeHtml(data.fullName || 'Pending')}<br><strong>Email:</strong> ${escapeHtml(data.email || 'Pending')}<br><strong>Phone:</strong> ${escapeHtml(data.phone || 'Pending')}<br><strong>Residence:</strong> ${escapeHtml(data.residence || 'Pending')}<br><strong>Occupation:</strong> ${escapeHtml(data.occupation || 'N/A')}</p>
+        <p><strong>Full Name:</strong> ${escapeHtml(currentValues.fullName || data.fullName || 'Pending')}<br><strong>Email:</strong> ${escapeHtml(currentValues.email || data.email || 'Pending')}<br><strong>Phone:</strong> ${escapeHtml(currentValues.phone || data.phone || 'Pending')}<br><strong>Residence:</strong> ${escapeHtml(currentValues.residence || data.residence || 'Pending')}<br><strong>Occupation:</strong> ${escapeHtml(currentValues.occupation || data.occupation || 'N/A')}</p>
         <h2>Course Information</h2>
-        <p><strong>Course:</strong> ${escapeHtml(data.course || 'Pending')}<br><strong>Learning Mode:</strong> ${escapeHtml(data.learningMode || 'Online (Self-Paced)')}<br><strong>Fee:</strong> MWK 50,000</p>
+        <p><strong>Course:</strong> ${escapeHtml(currentValues.course || data.course || 'Pending')}<br><strong>Learning Mode:</strong> ${escapeHtml(currentValues.learningMode || data.learningMode || 'Online (Self-Paced)')}<br><strong>Fee:</strong> ${formatMoney(currentFee)}</p>
       `;
       const html = documentShell('Professional Development Application', body);
       const blob = new Blob([html], { type: 'text/html' });
@@ -1413,6 +1841,8 @@ function setupProfessionalForm() {
 
     downloadInvBtn?.addEventListener('click', (e) => {
       e.preventDefault();
+      const currentValues = collectFormValues(professionalForm);
+      const currentFee = calculateProfessionalFee(currentValues.course || data.course);
       const body = `
         <div class="top">
           <div>
@@ -1423,13 +1853,13 @@ function setupProfessionalForm() {
           <div class="meta"><p><strong>Invoice Date:</strong> ${new Date().toLocaleDateString('en-GB')}</p></div>
         </div>
         <h2>Bill To</h2>
-        <p><strong>${escapeHtml(data.fullName || 'Applicant')}</strong><br>${escapeHtml(data.email || '')}<br>${escapeHtml(data.phone || '')}</p>
+        <p><strong>${escapeHtml(currentValues.fullName || data.fullName || 'Applicant')}</strong><br>${escapeHtml(currentValues.email || data.email || '')}<br>${escapeHtml(currentValues.phone || data.phone || '')}</p>
         <table>
           <thead><tr><th>Description</th><th>Amount</th></tr></thead>
           <tbody>
-            <tr><td>${escapeHtml(data.course || 'Professional Development Course')}</td><td>MWK 50,000</td></tr>
+            <tr><td>${escapeHtml(currentValues.course || data.course || 'Professional Development Course')}</td><td>${formatMoney(currentFee)}</td></tr>
           </tbody>
-          <tfoot class="total-row"><tr><td>Total Due</td><td>MWK 50,000</td></tr></tfoot>
+          <tfoot class="total-row"><tr><td>Total Due</td><td>${formatMoney(currentFee)}</td></tr></tfoot>
         </table>
         <div class="note"><strong>Payment Instructions:</strong> Please make payment to one of the accounts provided and upload the receipt to complete registration.</div>
       `;
@@ -1449,12 +1879,12 @@ function setupProfessionalForm() {
 
   setupDocumentHandlers();
 
-  // ────── FINAL SUBMIT ──────
+  
   const submitBtn = document.getElementById('proSubmitBtn');
-  const emailFallbackBtn = document.getElementById('proEmailFallbackBtn');
 
   submitBtn?.addEventListener('click', async (e) => {
     e.preventDefault();
+    if (submitBtn.disabled) return;
     const values = collectFormValues(professionalForm);
     const selectedPayment = document.querySelector('.payment-option-card.selected')?.dataset.option || 'now';
     const receiptInput = professionalForm.querySelector('input[name="professionalReceipt"]');
@@ -1467,12 +1897,18 @@ function setupProfessionalForm() {
 
     const fee = calculateProfessionalFee(values.course);
     const refNumber = generateTrackingNumber('NZR');
+    const selectedCard = document.querySelector('.course-select-card.selected');
+    const trainingId = selectedCard?.dataset?.id || String(values.course || '').toLowerCase().replace(/\s+/g, '-');
+    const isCustom = selectedCard?.dataset?.custom === 'true';
 
-    delete values.professionalReceipt; // strip the raw File object — not JSON-safe, sent separately as base64
+    delete values.professionalReceipt; 
 
     const payload = {
       formType: 'professional',
       ...values,
+      trainingId: trainingId,
+      trainingName: values.course,
+      isCustomTraining: isCustom,
       fee: fee,
       applicationNumber: refNumber,
       paymentStatus: selectedPayment === 'now' ? 'Uploaded' : 'Pending',
@@ -1484,10 +1920,7 @@ function setupProfessionalForm() {
     submitBtn.textContent = 'Submitting…';
 
     const appDoc = `Application for ${values.fullName} - ${values.course}`;
-    const invoiceDoc = `Invoice - MWK 50,000`;
-
-    // Keep a local copy too, so the demo dashboard still has something to show
-    NzeruAPI.submitApplication(payload).catch(() => {});
+    const invoiceDoc = `Invoice - ${formatMoney(fee)}`;
 
     try {
       if (receiptFile) {
@@ -1497,16 +1930,34 @@ function setupProfessionalForm() {
 
       await sendToNzeruBackend(payload);
 
-      // Automatic path succeeded — application, invoice, and receipt are
-      // already emailed to NZERU and to the applicant. No manual step needed.
+      try {
+        if (typeof db !== 'undefined' && payload.applicationNumber) {
+          db.collection('invoices').doc(payload.applicationNumber).set({
+            applicationNumber: payload.applicationNumber,
+            studentName: values.fullName || values.studentName || '',
+            studentEmail: values.email || values.studentEmail || '',
+            trainingId: trainingId,
+            trainingName: values.course || '',
+            totalAmount: fee,
+            amount: fee,
+            paymentStatus: 'Paid',
+            status: 'Paid',
+            paymentDate: firebase.firestore.FieldValue.serverTimestamp(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(function(){});
+        }
+      } catch (_) {}
+
+      
+      
       showSuccessScreen('proSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, professionalForm);
     } catch (err) {
       console.error('Automatic submission failed, falling back to email draft:', err);
 
       showSuccessScreen('proSuccessScreen', refNumber, selectedPayment, appDoc, invoiceDoc, professionalForm);
 
-      // Fallback: prefill an email draft. The applicant must still attach
-      // the downloaded application/invoice and press send themselves.
+      
+      
       const emailSubject = `NZERU Professional Development Application - ${refNumber}`;
       const emailBody = `Dear Admissions Team,\n\nPlease find attached my professional development application for ${values.course}.\n\nApplication Reference: ${refNumber}\nApplicant Name: ${values.fullName}\nEmail: ${values.email}\nPhone: ${values.phone}\n\nThank you.\n\nBest regards,\n${values.fullName}`;
       const mailtoLink = `mailto:nzerueducationhub@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
@@ -1520,28 +1971,26 @@ function setupProfessionalForm() {
     }
   });
 
-  // ────── INIT FORM STATE ──────
+  
   professionalForm.dataset.currentStep = 0;
   updateProgress(professionalForm);
   renderProfessionalSummary(professionalForm);
 }
 
 const initParallax = () => {
-  // Parallax initialization is not required on this page.
+  
 };
 
 initParallax();
 
-// Initialize forms when page loads
+
 document.addEventListener('DOMContentLoaded', () => {
   setupProfessionalForm();
   setupSchoolForm();
 });
 
 
-/* =========================================================
-   PREMIUM HERO PARALLAX SYSTEM
-   ========================================================= */
+
 
 const initPremiumHeroParallax = () => {
   const heroes = document.querySelectorAll('.premium-hero');
@@ -1576,12 +2025,12 @@ const initPremiumHeroParallax = () => {
       const relativeTop = data.offsetTop - scrollY;
       const relativeBottom = relativeTop + data.height;
 
-      // Check if this specific hero is in viewport
+      
       if (relativeBottom > 0 && relativeTop < windowHeight) {
         if (data.isMobile) {
           data.bg.style.transform = 'none';
         } else {
-          // Smooth scroll-driven parallax transform (0.35 parallax speed coefficient)
+          
           const translateY = (scrollY - data.offsetTop) * 0.35;
           data.bg.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(1.05)`;
         }
@@ -1598,7 +2047,7 @@ const initPremiumHeroParallax = () => {
     handlePremiumParallax();
   }, { passive: true });
 
-  // Recalculate on window load to ensure accurate dimensions after images load
+  
   window.addEventListener('load', () => {
     updateDimensions();
     handlePremiumParallax();
@@ -1610,9 +2059,7 @@ const initPremiumHeroParallax = () => {
 
 initPremiumHeroParallax();
 
-/* =========================================================
-   SCROLL REVEAL SYSTEM
-   ========================================================= */
+
 
 const initScrollReveal = () => {
   const revealObserver = new IntersectionObserver((entries) => {
@@ -1620,7 +2067,7 @@ const initScrollReveal = () => {
       if (entry.isIntersecting) {
         entry.target.classList.add('active');
         
-        // If this is a stagger container, activate children with delays
+        
         if (entry.target.classList.contains('reveal-stagger')) {
           const items = $$('.reveal-stagger-item', entry.target);
           items.forEach((item, index) => {
@@ -1638,7 +2085,7 @@ const initScrollReveal = () => {
     rootMargin: '0px 0px -40px 0px'
   });
 
-  // Observe scroll-reveal elements
+  
   $$('.reveal-on-scroll, .reveal-stagger').forEach((el) => revealObserver.observe(el));
 };
 
@@ -1646,233 +2093,33 @@ initScrollReveal();
 
 
 
-/* =========================================================
-   NZERU ASSISTANT CHATBOT
-   ========================================================= */
+const initializeFaqAccordion = () => {
+  const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+  if (!faqItems.length) return;
 
-const initializeNzeruAssistant = () => {
-  const assistantLauncher = document.getElementById('assistantLauncher');
-  const assistantMobileLauncher = document.getElementById('assistantMobileLauncher');
-  const assistantPanel = document.getElementById('assistantChatPanel');
-  const assistantOverlay = document.getElementById('assistantChatOverlay');
-  const assistantCloseBtn = document.getElementById('assistantCloseBtn');
-  const assistantSendBtn = document.getElementById('assistantSendBtn');
-  const assistantInput = document.getElementById('assistantInput');
-  const assistantMessages = document.getElementById('assistantChatMessages');
-  const assistantFollowups = document.getElementById('assistantFollowups');
-  const quickQuestionButtons = Array.from(document.querySelectorAll('.assistant-open-btn[data-question]'));
-  const floatingWidget = document.querySelector('.floating-questions-widget');
-  const floatingCloseBtn = document.querySelector('.floating-questions-widget__close');
+  faqItems.forEach((item) => {
+    const button = item.querySelector('.faq-question');
+    const answer = item.querySelector('.faq-answer');
+    if (!button || !answer) return;
 
-  if (!assistantPanel || !assistantLauncher || !assistantSendBtn || !assistantInput || !assistantMessages) {
-    return;
-  }
+    button.addEventListener('click', () => {
+      const isOpen = item.classList.contains('active');
 
-  const normalized = (text) => text.toLowerCase().replace(/[^a-z0-9 ]+/gi, '').trim();
-  const createBubble = (text, role) => {
-    const bubble = document.createElement('div');
-    bubble.className = `assistant-message ${role}`;
-    bubble.textContent = text;
-    return bubble;
-  };
-
-  const getKnowledgeBase = () => {
-    if (Array.isArray(window.NzeruKnowledgeBase)) {
-      return window.NzeruKnowledgeBase;
-    }
-    return [
-      {
-        id: 'courses',
-        keywords: ['courses', 'offer', 'offerings', 'programs', 'training'],
-        response: 'NZERU offers online MSCE/IGSCE support and professional development trainings, including Excel, research methods, project management, and exam preparation. You can enroll through the registration page and start learning from expert tutors.',
-        followUps: ['How do I register?', 'What is the fee for professional courses?', 'Do you support exam preparation?']
-      },
-      {
-        id: 'registration',
-        keywords: ['register', 'registration', 'enroll', 'sign up', 'join'],
-        response: 'To register, choose the right program for you and complete the online application on our registration page. For school learners, select MSCE / IGSCE registration. For working professionals, use the professional development registration form.',
-        followUps: ['What documents do I need?', 'How long does registration take?', 'Can I register from outside Blantyre?']
-      },
-      {
-        id: 'exam-support',
-        keywords: ['exam', 'support', 'revision', 'preparation', 'past papers', 'mock'],
-        response: 'Yes — NZERU provides exam-focused support for MSCE and IGSCE learners, including revision lessons, study guides, and tutor feedback to help you prepare confidently for final exams.',
-        followUps: ['What subjects have exam support?', 'How are lessons delivered?', 'Can I get past paper practice?']
-      },
-      {
-        id: 'fees',
-        keywords: ['fee', 'fees', 'cost', 'price', 'amount', 'charge'],
-        response: 'Professional development programs are offered at MWK 50,000 per course. MSCE / IGSCE learners pay MWK 30,000 per month for the first six compulsory subjects, with MWK 10,000 for each additional subject.',
-        followUps: ['How do I pay?', 'Do you offer discounts?', 'Can I pay in instalments?']
-      },
-      {
-        id: 'subjects',
-        keywords: ['math', 'physics', 'chemistry', 'biology', 'english', 'geography', 'agriculture', 'history', 'computer', 'ICT', 'psychology', 'economics', 'additional mathematics', 'chichewa'],
-        response: 'We cover MSCE and IGSCE subjects like Mathematics, Physics, Chemistry, Biology, English, Geography, Agriculture, History, Computer Studies, ICT, Psychology, Economics, Additional Mathematics, and Chichewa, plus professional training topics like Microsoft Excel and research methods.',
-        followUps: ['What is included in Math support?', 'Can I study ICT online?', 'How do I choose subjects?']
-      },
-      {
-        id: 'location',
-        keywords: ['outside', 'outside blantyre', 'remote', 'online', 'mwanza', 'lilongwe', 'zomba', 'malawi'],
-        response: 'NZERU is an online learning hub, so students can join from anywhere in Malawi and beyond. Our classes are designed for remote learners with flexible schedules.',
-        followUps: ['How do online lessons work?', 'Do I need a strong internet connection?', 'Can I study from outside Malawi?']
-      },
-      {
-        id: 'whatsapp',
-        keywords: ['whatsapp', 'contact', 'call', 'support', 'live help', 'human'],
-        response: 'If you need a quick personal reply, you can message us directly on WhatsApp at +265 998 72 77 33. We are happy to help with admissions, course advice, and enrollment.',
-        followUps: ['Send me the WhatsApp link', 'What hours do you operate?', 'Can I ask about payment?']
-      }
-    ];
-  };
-
-  const knowledgeBase = getKnowledgeBase();
-
-  const getMatchScore = (text, keywords) => {
-    const queryWords = text.toLowerCase().split(/\s+/);
-    let score = 0;
-
-    keywords.forEach(keyword => {
-      const normalizedKeyword = normalized(keyword);
-      const keyWords = normalizedKeyword.split(/\s+/);
-
-      keyWords.forEach(kw => {
-        if (!kw) return;
-        if (queryWords.includes(kw)) {
-          score += 10;
-        } else if (kw.length >= 3 && queryWords.some(qw => qw.includes(kw) || (qw.length >= 3 && kw.includes(qw)))) {
-          score += 2;
+      faqItems.forEach((entry) => {
+        entry.classList.remove('active');
+        const entryButton = entry.querySelector('.faq-question');
+        if (entryButton) {
+          entryButton.setAttribute('aria-expanded', 'false');
         }
       });
-    });
-    return score;
-  };
 
-  const reorderCandidates = (text) => {
-    return knowledgeBase
-      .map((item) => {
-        const score = getMatchScore(text, item.keywords);
-        return { item, score };
-      })
-      .sort((a, b) => b.score - a.score);
-  };
-
-  const findBestAnswer = (text) => {
-    const cleaned = normalized(text);
-    if (!cleaned) return null;
-
-    const candidates = reorderCandidates(cleaned);
-    const best = candidates[0];
-    if (best && best.score >= 2) {
-      return best.item;
-    }
-
-    return null;
-  };
-
-  const updateFollowups = (choices = []) => {
-    assistantFollowups.innerHTML = '';
-    if (!choices.length) {
-      return;
-    }
-    choices.slice(0, 1).forEach((label) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', () => {
-        assistantInput.value = label;
-        handleSendMessage(label);
-      });
-      assistantFollowups.appendChild(button);
-    });
-  };
-
-  const scrollToBottom = () => {
-    requestAnimationFrame(() => {
-      assistantMessages.scrollTop = assistantMessages.scrollHeight;
-    });
-  };
-
-  const sendBotResponse = (text, followUps = []) => {
-    assistantMessages.appendChild(createBubble(text, 'bot'));
-    updateFollowups(followUps);
-    scrollToBottom();
-  };
-
-  const sendUserMessage = (text) => {
-    assistantMessages.appendChild(createBubble(text, 'user'));
-    scrollToBottom();
-  };
-
-  const openPanel = () => {
-    assistantPanel.classList.add('open');
-    assistantOverlay.classList.add('open');
-    document.body.classList.add('chat-open');
-    assistantPanel.setAttribute('aria-hidden', 'false');
-    assistantInput.focus();
-  };
-
-  const closePanel = () => {
-    assistantPanel.classList.remove('open');
-    assistantOverlay.classList.remove('open');
-    document.body.classList.remove('chat-open');
-    assistantPanel.setAttribute('aria-hidden', 'true');
-  };
-
-  const handleSendMessage = (text) => {
-    const question = text || assistantInput.value.trim();
-    if (!question) return;
-    assistantInput.value = '';
-    sendUserMessage(question);
-
-    const knowledge = findBestAnswer(question);
-    if (knowledge) {
-      sendBotResponse(knowledge.response, knowledge.followUps);
-    } else {
-      sendBotResponse('I’m here to help! Please try rephrasing your question or choose the quick prompt below. If you need immediate support, our WhatsApp link is below.', ['What courses do you offer?']);
-    }
-  };
-
-  const startAssistant = () => {
-    if (!assistantPanel.classList.contains('open')) {
-      openPanel();
-      if (!assistantMessages.children.length) {
-        sendBotResponse('Hello! I’m NZERU Assistant. Ask me about courses, registration, exam support, and fees. If you prefer, choose the quick prompt below.', ['What courses do you offer?']);
+      if (!isOpen) {
+        item.classList.add('active');
+        button.setAttribute('aria-expanded', 'true');
       }
-    }
-  };
-
-  assistantLauncher.addEventListener('click', startAssistant);
-  if (assistantMobileLauncher) {
-    assistantMobileLauncher.addEventListener('click', startAssistant);
-  }
-  assistantCloseBtn.addEventListener('click', closePanel);
-  assistantOverlay.addEventListener('click', closePanel);
-  assistantSendBtn.addEventListener('click', () => handleSendMessage());
-  assistantInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      handleSendMessage();
-    }
-  });
-
-  if (floatingCloseBtn && floatingWidget) {
-    floatingCloseBtn.addEventListener('click', () => {
-      floatingWidget.classList.add('minimized');
-    });
-  }
-
-  quickQuestionButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      startAssistant();
-      const question = button.dataset.question;
-      setTimeout(() => handleSendMessage(question), 150);
     });
   });
 };
-
-// AI files removed; initialize assistant directly (with internal fallback data)
-initializeNzeruAssistant();
 
 const initializeNavbar = () => {
   const menuToggle = document.querySelector('.menu-toggle');
@@ -2039,8 +2286,71 @@ const initializeNavbar = () => {
   }
 };
 
+initializeFaqAccordion();
 initializeNavbar();
 
-// AI files removed; initialize assistant directly (with internal fallback data)
-initializeNzeruAssistant();
+async function renderDynamicProfessionalPage() {
+  const grid = document.getElementById('profTrainingsGrid');
+  if (!grid) return;
+
+  const trainings = await getOrFetchTrainings();
+  if (!trainings || trainings.length === 0) return;
+
+  
+  const publishedTrainings = trainings.filter(t => 
+    t.status === 'published' || t.status === 'Published' || !t.status || t.status !== 'draft'
+  );
+
+  grid.innerHTML = publishedTrainings.map(t => {
+    const feeDisplay = formatMoney(t.fees || 50000);
+    const category = (t.category || 'business').toLowerCase();
+    const imageSrc = t.imageUrl || '../assets/images/professional-dev-banner.webp';
+    return `
+      <article class="training-card" data-category="${escapeHtml(category)}" data-training-id="${escapeHtml(t.trainingId || t.id || '')}">
+        <div class="thumb ${escapeHtml(category)}">
+          <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(t.title)} training" loading="lazy" decoding="async">
+        </div>
+        <h3>${escapeHtml(t.title)}</h3>
+        <p>${escapeHtml(t.description || 'Advance your workplace & technical skills with expert online instruction.')}</p>
+        <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/calendar.webp" alt=""></span> ${escapeHtml(t.duration || 'Flexible')}</span>
+        <span><span class="icon-inline icon-inline--sm"><img src="../assets/images/icons/money.webp" alt=""></span> ${feeDisplay} / month</span>
+        <a class="btn solid" href="login.html?tab=signup&programme=Professional&course=${encodeURIComponent(t.title)}">Enroll Now</a>
+      </article>
+    `;
+  }).join('');
+}
+
+function setupTrainingsRealtimeSync() {
+  if (typeof db !== 'undefined' && db && typeof db.collection === 'function') {
+    try {
+      db.collection('trainings').onSnapshot(() => {
+        getOrFetchTrainings(true).then(() => {
+          renderDynamicProfessionalPage();
+          const proForm = document.getElementById('professionalRegistrationForm');
+          if (proForm) {
+            const urlCourse = getQueryParam('course')?.trim();
+            buildCourseCards(proForm, urlCourse);
+          }
+        });
+      }, (err) => {
+        console.warn('[NZERU] Realtime trainings sync warning:', err);
+      });
+    } catch (e) {
+      console.warn('[NZERU] Could not subscribe to trainings realtime updates:', e);
+    }
+  }
+}
+
+const initProfessionalPageSync = () => {
+  renderDynamicProfessionalPage();
+  setupTrainingsRealtimeSync();
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initProfessionalPageSync);
+} else {
+  initProfessionalPageSync();
+}
+
+
 

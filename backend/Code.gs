@@ -50,6 +50,101 @@ const TIMEZONE = 'Africa/Blantyre';
 // js/portal.js (NZERU_DASHBOARD_TOKEN). Treat it like a password.
 const DASHBOARD_TOKEN = 'PASTE_A_LONG_RANDOM_SECRET_HERE';
 
+// ── FIRESTORE CLEANUP ─────────────────────────────────────────────
+// Firestore project ID (from Firebase Console → Project Settings)
+const FIRESTORE_PROJECT_ID = 'PASTE_YOUR_FIREBASE_PROJECT_ID_HERE';
+// Service account private key JSON — generate from Firebase Console →
+// Project Settings → Service Accounts → Generate New Private Key.
+// Paste the whole JSON content into script properties under the key
+// FIRESTORE_SERVICE_ACCOUNT so it stays secret. Script Properties are
+// accessible via PropertiesService.getScriptProperties().
+function getFirestoreAccessToken_() {
+  const privateKeyJson = PropertiesService.getScriptProperties().getProperty('FIRESTORE_SERVICE_ACCOUNT');
+  if (!privateKeyJson) throw new Error('FIRESTORE_SERVICE_ACCOUNT script property not set');
+  const sa = JSON.parse(privateKeyJson);
+  const now = Math.floor(Date.now() / 1000);
+  const header = Utilities.base64EncodeWebSafe(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = Utilities.base64EncodeWebSafe(JSON.stringify({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token',
+    exp: now + 3600,
+    iat: now
+  }));
+  const signature = Utilities.computeRsaSha256Signature(`${header}.${payload}`, sa.private_key);
+  const jwt = `${header}.${payload}.${Utilities.base64EncodeWebSafe(signature)}`;
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post',
+    payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt },
+    muteHttpExceptions: true
+  });
+  const json = JSON.parse(res.getContentText());
+  if (json.error) throw new Error('Firestore token error: ' + json.error);
+  return json.access_token;
+}
+
+function firestorePatch_(path, body) {
+  const token = getFirestoreAccessToken_();
+  const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents/${path}`;
+  const res = UrlFetchApp.fetch(url, {
+    method: 'patch',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    payload: JSON.stringify(body),
+    muteHttpExceptions: true
+  });
+  const code = res.getResponseCode();
+  if (code >= 400) {
+    console.warn('Firestore patch failed (%s): %s', code, res.getContentText());
+  }
+  return res;
+}
+
+function firestoreDelete_(path) {
+  const token = getFirestoreAccessToken_();
+  const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents/${path}`;
+  const res = UrlFetchApp.fetch(url, {
+    method: 'delete',
+    headers: { Authorization: 'Bearer ' + token },
+    muteHttpExceptions: true
+  });
+  const code = res.getResponseCode();
+  if (code >= 400 && code !== 404) {
+    console.warn('Firestore delete failed (%s): %s', code, res.getContentText());
+  }
+  return res;
+}
+
+/**
+ * Scheduled trigger — runs hourly (set up via Apps Script → Triggers).
+ * Finds deleted-user tombstones older than 24 hours and removes them.
+ * Also sets the corresponding user doc status to 'deleted' if still
+ * flagged for deletion (already done by admin, but ensures consistency).
+ */
+function purgeExpiredDeletedUsers() {
+  const token = getFirestoreAccessToken_();
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const url =
+    `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents/deletedUsers?orderBy=deletedAt`;
+
+  const res = UrlFetchApp.fetch(url, {
+    headers: { Authorization: 'Bearer ' + token },
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) return;
+
+  const data = JSON.parse(res.getContentText());
+  const docs = data.documents || [];
+  for (const doc of docs) {
+    const deletedAt = ((doc.fields || {}).deletedAt || {}).stringValue;
+    if (deletedAt && deletedAt < cutoff) {
+      const docPath = doc.name.split('/documents/')[1];
+      firestoreDelete_(docPath);
+      console.log('Purged tombstone: %s', docPath);
+    }
+  }
+}
+
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);

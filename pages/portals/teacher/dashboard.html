@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NZERU Teacher Portal | Dashboard</title>
+  <meta name="description" content="NZERU Education Hub Teacher Portal — Manage classes, lessons, learning resources and students.">
+  <meta name="robots" content="noindex, nofollow">
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  
+  <link rel="stylesheet" href="../../../css/portal-v2.css">
+  <link rel="stylesheet" href="../../../css/chat.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    body { opacity: 0; transition: opacity 0.15s; }
+    body.portal-ready { opacity: 1; }
+    #portalPageLoader { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#F5F7FB; z-index:9999; font-family:Inter,system-ui,sans-serif; }
+    #portalPageLoader .loader-logo { width:48px; height:48px; border-radius:12px; margin-bottom:16px; }
+    #portalPageLoader .loader-spinner { width:32px; height:32px; border:3px solid #E8EAF1; border-top-color:#8A2BE2; border-radius:50%; animation:spin 0.7s linear infinite; margin-bottom:12px; }
+    #portalPageLoader .loader-text { font-size:13px; color:#64748B; font-weight:500; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body class="portal-v2-body">
+
+
+<div id="portalPageLoader">
+  <img class="loader-logo" src="../../../assets/images/Logo.webp" alt="" onerror="this.style.display='none'">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Loading dashboard...</div>
+</div>
+
+<div id="dashboardSection" class="portal-root">
+
+  
+  <aside class="portal-sidebar" id="portalSidebar" aria-label="Teacher navigation">
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar" id="sidebarAvatarInitials">
+<i data-lucide="user" style="width:24px;height:24px;"></i>
+      </div>
+      <div class="sidebar-user-info">
+        <div class="user-name" id="sidebarUserName">Loading…</div>
+        <div class="user-role" id="sidebarUserRole">Teacher</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav" aria-label="Teacher main navigation">
+      
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-logout-btn" id="portalLogoutBtn" title="Log Out">
+        <i data-lucide="log-out" style="width:22px;height:22px;"></i>
+        <span class="sidebar-logout-label">Log Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  
+  <header class="portal-navbar" role="banner">
+    <button class="navbar-toggle" id="navbarToggle" aria-label="Toggle sidebar">
+      <div class="hamburger-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <button class="mobile-search-btn" id="mobileSearchBtn" aria-label="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+
+    <div class="navbar-search">
+      <span class="navbar-search-icon"><i data-lucide="search" style="width:16px;height:16px;"></i></span>
+      <input class="navbar-search-input" id="portalSearchInput" type="search" placeholder="Search my classes, lessons, students…" autocomplete="off">
+    </div>
+
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span class="theme-toggle-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+      </button>
+
+      <div class="navbar-notif-wrapper" id="navNotifWrapper">
+        <button class="notif-toggle-btn" id="navNotifBtn" aria-label="Notifications">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="navbar-badge" style="display:none;"></span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-dropdown-header">
+            <span style="font-weight:700;font-size:14px;">Notifications</span>
+            <button class="notif-mark-read" style="background:none;border:none;color:var(--p-primary,#8a2be2);font-size:12px;cursor:pointer;font-weight:600;">Mark all read</button>
+          </div>
+          <div class="notif-list"></div>
+        </div>
+      </div>
+
+      <div class="navbar-profile" id="navProfileWrapper">
+        <button class="navbar-profile-btn" id="navProfileBtn">
+          <div class="navbar-profile-avatar" id="navAvatarInitials">
+            <i data-lucide="user" style="width:18px;height:18px;"></i>
+          </div>
+          <span class="navbar-profile-name" id="navProfileName">Teacher</span>
+          <span class="navbar-profile-chevron"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="navbar-dropdown" id="navProfileDropdown">
+          <div class="dropdown-profile-header">
+            <div class="dp-name" id="dropdownProfileName">Teacher</div>
+            <div class="dp-email" id="dropdownProfileEmail">---</div>
+          </div>
+          <button class="dropdown-item" onclick="TeacherPortal.loadTab('profile')"><i data-lucide="user" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;"></i> My Profile</button>
+          <button class="dropdown-item" onclick="TeacherPortal.loadTab('settings')"><i data-lucide="settings" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;"></i> Settings</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item danger" id="dropdownLogoutBtn"><i data-lucide="log-out" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;"></i> Log Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  
+  <main class="portal-main" id="portalMain">
+    <div id="tabContentArea">
+      <div class="portal-welcome-banner" style="margin-bottom:24px;background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:24px;border-radius:12px;color:#fff;">
+        <div style="font-size:22px;font-weight:700;">Welcome back!</div>
+        <div style="margin-top:6px;opacity:0.9;">Loading your dashboard...</div>
+      </div>
+      <div class="dashboard-grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px;">
+        <div class="p-card" style="padding:18px;"><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short" style="margin-top:8px;"></div></div>
+        <div class="p-card" style="padding:18px;"><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short" style="margin-top:8px;"></div></div>
+        <div class="p-card" style="padding:18px;"><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short" style="margin-top:8px;"></div></div>
+      </div>
+      <div class="p-card" style="padding:20px;">
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text short" style="margin-top:12px;"></div>
+        <div class="skeleton skeleton-card" style="margin-top:16px;height:120px;"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+<script>
+window.NzeruChat = window.NzeruChat || {};
+window.NzeruChat.ensureLoaded = function() {
+  if (window.NzeruChat._loaded) return Promise.resolve();
+  return new Promise(function(resolve) {
+    var s = document.createElement('script');
+    s.src = '../../../js/shared/chat.js';
+    s.onload = resolve;
+    s.onerror = resolve;
+    document.body.appendChild(s);
+  });
+};
+</script>
+
+
+<script defer src="../../../js/shared/firebase-config.js"></script>
+<script defer src="../../../js/shared/account-guard.js"></script>
+<script defer src="../../../js/shared/utils.js"></script>
+<script defer src="../../../js/shared/role-manager.js"></script>
+<script defer src="../../../js/shared/auth.js"></script>
+<script defer src="../../../js/shared/dashboard-router.js"></script>
+<script defer src="../../../js/shared/permissions.js"></script>
+
+<script defer src="../../../js/shared/api.js"></script>
+<script defer src="../../../js/shared/notifications.js"></script>
+<script defer src="../../../js/shared/portal-ui.js"></script>
+<script defer src="../../../js/shared/portal-search.js"></script>
+
+
+
+<script defer src="dashboard.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  window.addEventListener('load', function() {
+    var loader = document.getElementById('portalPageLoader');
+    if (loader) { loader.style.transition = 'opacity 0.15s'; loader.style.opacity = '0'; setTimeout(function(){ loader.remove(); }, 150); }
+    lucide.createIcons();
+  });
+</script>
+
+
+<script>
+  if (!window.NzeruChat) {
+    window.NzeruChat = {
+      _loaded: false,
+      _loading: null,
+      ensureLoaded: function() {
+        if (this._loaded) return Promise.resolve();
+        if (this._loading) return this._loading;
+        var self = this;
+        this._loading = new Promise(function(resolve) {
+          var s = document.createElement('script');
+          s.src = '../../../js/shared/chat.js';
+          s.onload = function() { self._loaded = true; resolve(); };
+          s.onerror = function() { resolve(); };
+          document.head.appendChild(s);
+        });
+        return this._loading;
+      },
+      renderChatTab: function(a,b,c,d) {
+        var self = this;
+        this.ensureLoaded().then(function() {
+          if (window.NzeruChat && window.NzeruChat.renderChatTab !== self.renderChatTab) {
+            window.NzeruChat.renderChatTab(a,b,c,d);
+          }
+        });
+      },
+      renderAnnouncementsTab: function(a,b,c,d) {
+        var self = this;
+        this.ensureLoaded().then(function() {
+          if (window.NzeruChat && window.NzeruChat.renderAnnouncementsTab !== self.renderAnnouncementsTab) {
+            window.NzeruChat.renderAnnouncementsTab(a,b,c,d);
+          }
+        });
+      },
+      ensureAllClassGroups: function() {
+        var self = this;
+        this.ensureLoaded().then(function() {
+          if (window.NzeruChat && window.NzeruChat.ensureAllClassGroups !== self.ensureAllClassGroups) {
+            window.NzeruChat.ensureAllClassGroups();
+          }
+        });
+      }
+    };
+  }
+</script>
+
+<div class="side-panel-overlay" id="sidePanelOverlay"></div>
+
+<div class="side-panel" id="notifSidePanel">
+  <div class="side-panel-header">
+    <h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notifications</h3>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="notif-mark-all-read-side" style="font-size:11px;color:var(--p-primary,#8a2be2);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;padding:4px 8px;border-radius:6px;transition:background 0.15s;">Mark all read</button>
+      <button class="side-panel-close" aria-label="Close notifications panel">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="side-panel-body">
+    <div class="notif-list"></div>
+  </div>
+</div>
+
+<div class="mobile-search-overlay" id="mobileSearchOverlay">
+  <div class="mobile-search-header">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="mobile-search-input" id="mobileSearchInput" placeholder="Search classes, lessons, students..." autocomplete="off">
+    <button class="mobile-search-close" id="mobileSearchClose" aria-label="Close search">&times;</button>
+  </div>
+  <div class="mobile-search-results" id="mobileSearchResults"></div>
+</div>
+</body>
+</html>

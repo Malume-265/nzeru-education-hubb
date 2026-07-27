@@ -1,0 +1,53 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function userPath() { return /databases/(default)/documents/users/$(request.auth.uid); }
+    function userDoc() { return firestore.get(userPath()); }
+    function role() { return signedIn() && firestore.exists(userPath()) ? userDoc().data.role : null; }
+    function accountStatus() { return signedIn() && firestore.exists(userPath()) ? userDoc().data.status : 'pending'; }
+    function normalizeAccountStatus(s) {
+      return s in ['approved','active','enrolled']
+        ? 'approved'
+        : (s in ['suspended','paused']
+          ? 'suspended'
+          : (s in ['rejected','declined']
+            ? 'rejected'
+            : (s in ['deleted','removed']
+              ? 'deleted'
+              : (s in ['disabled'] ? 'disabled' : 'pending'))));
+    }
+    function isApprovedAccount() {
+      return signedIn() && (isAdmin() || normalizeAccountStatus(accountStatus()) == 'approved');
+    }
+    function isAdmin() { return role() in ['admin', 'super_admin', 'administrator', 'admissions_officer']; }
+    function isTeacher() { return role() in ['teacher', 'tutor'] && isApprovedAccount(); }
+    function isStudent() { return role() == 'student' && isApprovedAccount(); }
+    function isProfessional() { return role() == 'professional' && isApprovedAccount(); }
+
+    match /receipts/{allPaths=**} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /materials/{classId}/{allPaths=**} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        isTeacher() ||
+        isStudent()
+      );
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    match /submissions/{studentId}/{allPaths=**} {
+      allow read: if isAdmin() || request.auth.uid == studentId || isTeacher();
+      allow write: if signedIn() && (request.auth.uid == studentId || isTeacher() || isAdmin());
+    }
+
+    match /certificates/{studentId}/{allPaths=**} {
+      allow read: if isAdmin() || request.auth.uid == studentId;
+      allow write: if isAdmin();
+    }
+  }
+}

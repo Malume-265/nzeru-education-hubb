@@ -15,6 +15,13 @@ Thumbs.db
 # Logs
 *.log
 
-# Local env files (if any are added later, e.g. for keys)
+# Environment files with secrets
 .env
 .env.local
+.env.*.local
+
+# Generated Firebase config files (regenerate with: npm run config)
+js/firebase-config.js
+js/firebase-config.min.js
+js/shared/firebase-config.js
+js/shared/firebase-config.min.js

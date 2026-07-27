@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NZERU Education Hub — Online Learning for Malawi</title>
+  <title>NZERU Education Hub &ndash; Online Learning for Malawi</title>
   <meta name="description" content="NZERU Education Hub offers online MSCE, IGSCE, and professional development classes with expert instructors. Learn anytime, anywhere across Malawi.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
   <header class="site-header">
     <nav class="navbar">
       <a class="brand" href="index.html" aria-label="NZERU Education Hub home">
-        <img class="brand-mark" src="assets/images/Logo.webp" width="72" height="72" decoding="async" alt="NZERU Education Hub logo">
+        <img class="brand-mark" src="assets/images/Logo.webp" width="44" height="44" decoding="async" alt="NZERU Education Hub logo">
       </a>
       <div class="search-wrap nav-search-wrap">
         <input id="siteSearch" type="search" placeholder="what do you want to learn?" autocomplete="off">
@@ -36,46 +36,41 @@
               <a href="pages/msce-igsce.html">MSCE &amp; IGSCE Lessons</a>
             </div>
           </div>
-          <a href="#contact">Contact us</a>
-        </div>
-        <div class="register-dropdown">
-          <button type="button" class="register-pill">Register <span class="chevron" aria-hidden="true"></span></button>
-          <div class="register-menu">
-            <a href="pages/register-professional-development.html">Professional Development</a>
-            <a href="pages/register-msce-igsce.html">MSCE / IGSCE</a>
-          </div>
+          <a class="nav-login" href="pages/login.html">Login / Sign Up</a>
         </div>
       </div>
     </nav>
   </header>
 
   <main>
-    <!-- ── HERO ──────────────────────────────────────────── -->
+    
     <section class="hero">
       <div class="hero-copy">
         <p class="hero-top">Unlock Your Potential with Expert-Led Online Classes</p>
         <h1>Online Anytime, Everywhere</h1>
         <div class="hero-actions">
-          <a href="pages/register.html" class="outline-light">Enroll Now</a>
-          <a href="#coursesParallax" class="outline-light secondary">Explore More</a>
+          <a href="pages/login.html?tab=signup&amp;programme=MSCE" class="outline-light">Enroll Now</a>
+          <a href="pages/login.html" class="outline-light secondary">Login</a>
         </div>
       </div>
     </section>
 
     <section class="hero-search-strip">
-      <div class="container search-strip-inner">
-        <div class="search-strip-copy">
-          <p class="search-strip-title">What do you want to learn today?</p>
-        </div>
-        <div class="search-wrap">
-          <input id="heroSearch" type="search" placeholder="Search courses, subjects..." autocomplete="off">
-          <span class="search-icon" aria-hidden="true"><img src="assets/images/icons/search.svg" alt="Search icon"></span>
-          <div class="suggestions" id="heroSuggestions"></div>
+      <div class="hero-search-card">
+        <p class="search-strip-title">What do you want to learn today?</p>
+        <div class="hero-search-input-row">
+          <div class="search-wrap hero-search-wrap-main" id="heroSearchWrap">
+            <input id="heroSearch" type="search" autocomplete="off" placeholder="" aria-label="Search courses and subjects">
+            <button class="hero-search-btn" id="heroSearchBtn" aria-label="Search">
+              <img src="assets/images/icons/search.svg" alt="Search" width="18" height="18" style="display:block;" />
+            </button>
+            <div class="suggestions" id="heroSuggestions"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ── HOW IT WORKS ──────────────────────────────────── -->
+    
     <section class="how section-light">
       <div class="container">
         <div class="reveal-on-scroll reveal-up">
@@ -117,70 +112,74 @@
             </div>
           </article>
         </div>
-          <div class="how-cta reveal-on-scroll reveal-up">
-            <p>Ready to start learning?</p>
-            <a class="btn ghost" href="pages/register.html">Enroll Today</a>
-          </div>
+        <div class="how-cta reveal-on-scroll reveal-up">
+          <p>Ready to start learning?</p>
+          <a class="btn ghost" href="pages/login.html?tab=signup&amp;programme=MSCE">Enroll Today</a>
         </div>
       </div>
     </section>
 
-    <!-- ── TRAININGS LISTING SECTION ────────────────────── -->
+    
     <section class="trainings-section" id="trainings">
       <div class="trainings-container">
-        <div class="trainings-block">
-          <h2 class="reveal-on-scroll reveal-up">Professional development trainings</h2>
-          <div class="trainings-row reveal-stagger">
-            <article class="mini-training-card reveal-stagger-item">
-              <div class="mini-training-card__image">
-                <img src="assets/images/professional-dev-banner.webp" alt="Microsoft Excel Trainings" width="1808" height="1140" loading="lazy" decoding="async">
-              </div>
-              <div class="mini-training-card__content">
-                <h3>Microsoft Excel Trainings</h3>
-                <ul class="mini-training-card__list">
-                  <li>Excel for business owners</li>
-                  <li>Financial modelling</li>
-                  <li>Data analysis</li>
-                  <li>Monitoring &amp; evaluation</li>
-                </ul>
-                <div class="mini-training-card__actions">
-                  <a class="btn enroll-pill" href="pages/register-professional-development.html">Enroll Today</a>
-                  <a class="card-link" href="pages/professional-development.html">More info →</a>
-                </div>
-              </div>
-            </article>
-            <article class="mini-training-card reveal-stagger-item">
-              <div class="mini-training-card__image">
-                <img src="assets/images/Research methodology banner.webp" alt="Research Methodology" width="1920" height="983" loading="lazy" decoding="async">
-              </div>
-              <div class="mini-training-card__content">
-                <h3>Research Methodology</h3>
-                <ul class="mini-training-card__list">
-                  <li>Proposal &amp; report writing</li>
-                  <li>Research ethics</li>
-                  <li>Data analysis</li>
-                  <li>Sampling techniques</li>
-                </ul>
-                <div class="mini-training-card__actions">
-                  <a class="btn enroll-pill" href="pages/register-professional-development.html">Enroll Today</a>
-                  <a class="card-link" href="pages/professional-development.html">More info →</a>
-                </div>
-              </div>
-            </article>
+        <div class="popular-trainings-grid">
+          
+          <div class="popular-trainings-info">
+            <h2 class="section-title">Our most popular trainings</h2>
+            <a class="btn-more-info" href="pages/professional-development.html">More Info &rarr;</a>
           </div>
-          <div class="section-cta reveal-on-scroll reveal-up">
-            <a class="btn primary-cta" href="pages/register.html">Start Your Learning Journey</a>
-            <a class="btn secondary-cta" href="pages/professional-development.html">View All trainings</a>
-          </div>
+
+          
+          <article class="mini-training-card compact-card reveal-stagger-item">
+            <div class="mini-training-card__image">
+              <img src="assets/images/Research methodology banner.webp" alt="Research Methodology" width="1920" height="983" loading="lazy" decoding="async">
+            </div>
+            <div class="mini-training-card__content">
+              <h3>Research methodology</h3>
+              <ul class="mini-training-card__list">
+                <li>Excel for business owners</li>
+                <li>Excel for monitoring &amp; evaluation</li>
+                <li>Excel for researchers &amp; academicians</li>
+                <li>Excel for administrators &amp; managers</li>
+              </ul>
+              <div class="mini-training-card__actions">
+                <a class="btn enroll-pill" href="pages/login.html?tab=signup&amp;programme=Professional">Enroll Today</a>
+              </div>
+            </div>
+          </article>
+
+          
+          <article class="mini-training-card compact-card reveal-stagger-item">
+            <div class="mini-training-card__image">
+              <img src="assets/images/professional-dev-banner.webp" alt="Microsoft Excel Trainings" width="1808" height="1140" loading="lazy" decoding="async">
+            </div>
+            <div class="mini-training-card__content">
+              <h3>Microsoft excel trainings</h3>
+              <ul class="mini-training-card__list">
+                <li>Excel for business owners</li>
+                <li>Excel for monitoring &amp; evaluation</li>
+                <li>Excel for researchers &amp; academicians</li>
+                <li>Excel for administrators &amp; managers</li>
+              </ul>
+              <div class="mini-training-card__actions">
+                <a class="btn enroll-pill" href="pages/login.html?tab=signup&amp;programme=Professional">Enroll Today</a>
+              </div>
+            </div>
+          </article>
         </div>
+
+        <div class="centered-contact-cta">
+          <a class="btn btn-outline-dark-pill" href="https://api.whatsapp.com/send?phone=265998727733&text=Hello%20NZERU%20Education%20Hub%2C%20I%20would%20like%20to%20make%20an%20inquiry%20about%20your%20online%20courses." target="_blank" rel="noopener">Contact us directly</a>
+        </div>
+      </div>
+
       
-      <!-- ── NZERU POPULAR TRAININGS STRIP ───────────────── -->
       <section class="nz-popular-section" aria-label="Popular Trainings Strip">
         <div class="container nz-popular-inner">
           <div class="nz-popular-card">
             <div class="nz-popular-left">
               <div class="nz-left-content">
-                <h3 class="nz-left-heading">Advance your career, learn<br>in-demand skills and</h3>
+                <h3 class="nz-left-heading">Advance your career, learn<br>in-demand skills</h3>
                 <form class="nz-search-form" action="pages/professional-development.html" method="get" role="search">
                   <input name="search" class="nz-search-input" type="search" placeholder="Search trainings here.." aria-label="Search trainings">
                   <button type="submit" class="nz-search-btn" aria-label="Search">
@@ -189,85 +188,89 @@
                 </form>
               </div>
             </div>
-
             <div class="nz-popular-right">
               <h4 class="nz-popular-title">Popular Trainings &amp; Lessons</h4>
               <div class="nz-tags">
-                <span class="nz-chip">Microsoft excel for accountants</span>
-                <span class="nz-chip">Qualitative data analysis</span>
-                <span class="nz-chip">Proposal and report writing</span>
-                <span class="nz-chip">Monitoring &amp; evaluation</span>
+                <button type="button" class="nz-chip" data-term="Microsoft excel for accountants">Microsoft excel</button>
+                <button type="button" class="nz-chip" data-term="Qualitative data analysis">Qualitative data analysis</button>
+                <button type="button" class="nz-chip" data-term="Proposal and report writing">Proposal and report writing</button>
+                <button type="button" class="nz-chip" data-term="Monitoring &amp; evaluation">Monitoring &amp; evaluation</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
- 
-        <div class="trainings-block">
-          <h2 class="reveal-on-scroll reveal-up">Secondary school online classes</h2>
-          <div class="trainings-row reveal-stagger">
-            <article class="mini-training-card reveal-stagger-item">
-              <div class="mini-training-card__image">
-                <img src="assets/images/msce-classes-banner.webp" alt="MSCE Classes" width="1920" height="1151" loading="lazy" decoding="async">
-              </div>
-              <div class="mini-training-card__content">
-                <h3>MSCE Classes</h3>
-                <p class="mini-training-card__desc">Mathematics, Additional mathematics, physics, chemistry, biology, English, Civic education, Agriculture, History, Geography, Social and life skills, Computer studies, Bible knowledge and business studies.</p>
-                <div class="mini-training-card__actions">
-                  <a class="btn enroll-pill" href="pages/register-msce-igsce.html">Enroll Today</a>
-                  <a class="card-link" href="pages/msce-igsce.html">More info →</a>
+      <div class="trainings-container">
+        <div class="trainings-block secondary-school-block" id="secondary-school">
+          <div class="secondary-school-grid">
+            <div class="secondary-school-cards">
+              <article class="mini-training-card compact-card reveal-stagger-item">
+                <div class="mini-training-card__image">
+                  <img src="assets/images/msce-classes-banner.webp" alt="MSCE Classes" width="1920" height="1151" loading="lazy" decoding="async">
                 </div>
-              </div>
-            </article>
-            <article class="mini-training-card reveal-stagger-item">
-              <div class="mini-training-card__image">
-                <img src="assets/images/IGSCE-classes banner.webp" alt="IGCSE Classes" width="1593" height="794" loading="lazy" decoding="async">
-              </div>
-              <div class="mini-training-card__content">
-                <h3>IGCSE Classes</h3>
-                <p class="mini-training-card__desc">English, Mathematics, Additional mathematics, Biology, Physics, Chemistry, Geography, History, Economics, Information and communications technology (ICT), Agriculture, Sociology.</p>
-                <div class="mini-training-card__actions">
-                  <a class="btn enroll-pill" href="pages/register-msce-igsce.html">Enroll Today</a>
-                  <a class="card-link" href="pages/msce-igsce.html">More info →</a>
+                <div class="mini-training-card__content">
+                  <h3>MSCE Classes</h3>
+                  <p class="mini-training-card__desc">Mathematics, Additional mathematics, physics, chemistry, biology, English, Civic education, Agriculture, History, Geography, Social and life skills, Computer studies, Bible knowledge and business studies.</p>
+                  <div class="mini-training-card__actions">
+                    <a class="btn enroll-pill" href="pages/login.html?tab=signup&amp;programme=MSCE">Enroll Today</a>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+              <article class="mini-training-card compact-card reveal-stagger-item">
+                <div class="mini-training-card__image">
+                  <img src="assets/images/IGSCE-classes banner.webp" alt="IGCSE Classes" width="1593" height="794" loading="lazy" decoding="async">
+                </div>
+                <div class="mini-training-card__content">
+                  <h3>IGCSE Classes</h3>
+                  <p class="mini-training-card__desc">English, Mathematics, Additional mathematics, Biology, Physics, Chemistry, Geography, History, Economics, Information and communications technology (ICT), Agriculture, Sociology.</p>
+                  <div class="mini-training-card__actions">
+                    <a class="btn enroll-pill" href="pages/login.html?tab=signup&amp;programme=MSCE">Enroll Today</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="secondary-school-copy reveal-on-scroll reveal-right">
+              <p><strong class="keyword-exam">MSCE</strong> and <strong class="keyword-exam">IGCSE</strong> pathways designed for exam readiness, structured support, and flexible schedules.</p>
+              <a class="btn btn-outline-dark-pill" href="pages/login.html?tab=signup&amp;programme=MSCE">Start Your Learning Journey</a>
+            </div>
           </div>
-          <div class="section-cta reveal-on-scroll reveal-up">
-            <a class="btn primary-cta" href="https://api.whatsapp.com/send?phone=265998727733&text=Hello%20NZERU%20Education%20Hub%2C%20I%20would%20like%20to%20make%20an%20inquiry%20about%20your%20online%20courses." target="_blank" rel="noopener">Contact Us Directly</a>
-            <a class="btn secondary-cta" href="pages/msce-igsce.html">View All classes</a>
-          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ── WHY CHOOSE US (DELIVERY MODEL) ─────────────────── -->
+    <section class="bottom-cta">
+      <div class="container bottom-cta-inner">
+        <div class="bottom-cta-copy">
+          <h2>Gain access to a wide range of learning resources</h2>
+        </div>
+        <div class="bottom-cta-actions">
+          <a class="btn primary-cta" href="pages/professional-development.html">Explore &rarr;</a>
+          <a class="btn secondary-cta" href="pages/login.html">Login/Signup</a>
+        </div>
+      </div>
+    </section>
+
+    
     <section class="why">
-      <!-- Background Decorative Elements -->
       <div class="why-decor-blob blob-1" aria-hidden="true"></div>
       <div class="why-decor-blob blob-2" aria-hidden="true"></div>
       <div class="why-decor-dots" aria-hidden="true"></div>
 
       <div class="container">
-        <!-- Upper Row: Asymmetrical split on desktop -->
         <div class="why-upper-grid">
-          <!-- Left Column: Copy & Stats -->
           <div class="why-text-col reveal-on-scroll reveal-left">
             <span class="why-tagline">Our Delivery Model</span>
-            <h2>Delivering an Exceptional <br><span class="highlight-grad">Learning Experience</span></h2>
             <p class="why-intro-text">
               We combine cutting-edge technology, qualified educators, and customizable scheduling to make quality, competitive education accessible to every student in Malawi.
             </p>
-            
           </div>
 
-          <!-- Right Column: Hero Image with Floating Badges -->
           <div class="why-image-col reveal-on-scroll reveal-right">
             <div class="why-hero-image-wrap">
               <img src="assets/images/why-choose-us.webp" alt="Students learning online at NZERU Education Hub" class="why-hero-img" width="1249" height="1400" loading="lazy" decoding="async">
               <div class="why-glass-overlay"></div>
-              
-              <!-- Floating Badges -->
+
               <div class="floating-badge badge-1">
                 <div class="badge-icon">
                   <img src="assets/images/icons/play-again.webp" alt="Live Classes icon">
@@ -277,17 +280,17 @@
                   <span class="badge-subtitle">Daily Sessions</span>
                 </div>
               </div>
-              
+
               <div class="floating-badge badge-2">
                 <div class="badge-icon">
-                  <span class="badge-icon-text">🎓</span>
+                  <i data-lucide="graduation-cap" style="width:28px;height:28px;color:inherit;"></i>
                 </div>
                 <div class="badge-content">
                   <span class="badge-title">500+ Students</span>
-                  <span class="badge-subtitle">Enrolled & Succeeding</span>
+                  <span class="badge-subtitle">Enrolled &amp; Succeeding</span>
                 </div>
               </div>
-              
+
               <div class="floating-badge badge-3">
                 <div class="badge-icon">
                   <img src="assets/images/icons/calendar.webp" alt="Flexible icon">
@@ -301,84 +304,50 @@
           </div>
         </div>
 
-        <!-- Middle Section: Premium Feature Cards (2x2 grid) -->
         <div class="why-cards-grid reveal-stagger">
-          <!-- Card 1 -->
           <div class="premium-feature-card reveal-stagger-item">
             <div class="card-glow"></div>
-            <div class="feature-icon-container">
-              <img src="assets/images/icons/play-again.webp" alt="Live Zoom icon">
-            </div>
             <div class="card-content">
               <h4>Live Zoom &amp; Google Meet Classes</h4>
               <p>Interactive online lessons with real instructors. Ask questions, receive instant feedback, and collaborate with peers.</p>
-              <a class="card-learn-more" href="pages/register.html">Learn More <span class="arrow">→</span></a>
+              <a class="card-learn-more" href="pages/login.html?tab=signup">Learn More <span class="arrow">&rarr;</span></a>
             </div>
           </div>
 
-          <!-- Card 2 -->
           <div class="premium-feature-card reveal-stagger-item">
             <div class="card-glow"></div>
-            <div class="feature-icon-container">
-              <img src="assets/images/icons/education.webp" alt="Expert Teachers icon">
-            </div>
             <div class="card-content">
               <h4>Expert Teachers &amp; Mentors</h4>
               <p>An army of qualified teachers, mentors, and professional instructors ready to guide you step-by-step to success.</p>
-              <a class="card-learn-more" href="pages/register.html">Learn More <span class="arrow">→</span></a>
+              <a class="card-learn-more" href="pages/login.html?tab=signup">Learn More <span class="arrow">&rarr;</span></a>
             </div>
           </div>
 
-          <!-- Card 3 -->
           <div class="premium-feature-card reveal-stagger-item">
             <div class="card-glow"></div>
-            <div class="feature-icon-container">
-              <img src="assets/images/icons/calendar.webp" alt="Flexible Scheduling icon">
-            </div>
             <div class="card-content">
               <h4>Flexible Scheduling</h4>
               <p>Learn at your own pace with class schedules designed to fit your busy life, work, and family commitments.</p>
-              <a class="card-learn-more" href="pages/register.html">Learn More <span class="arrow">→</span></a>
+              <a class="card-learn-more" href="pages/login.html?tab=signup">Learn More <span class="arrow">&rarr;</span></a>
             </div>
           </div>
 
-          <!-- Card 4 -->
           <div class="premium-feature-card reveal-stagger-item">
             <div class="card-glow"></div>
-            <div class="feature-icon-container">
-              <img src="assets/images/icons/winner.webp" alt="Proven Results icon">
-            </div>
             <div class="card-content">
               <h4>Proven Academic Results</h4>
               <p>Hundreds of students have drastically improved their grades and advanced their careers through NZERU's curriculum.</p>
-              <a class="card-learn-more" href="pages/register.html">Learn More <span class="arrow">→</span></a>
+              <a class="card-learn-more" href="pages/login.html?tab=signup">Learn More <span class="arrow">&rarr;</span></a>
             </div>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- ── CONTACT ────────────────────────────────────────── -->
+    
     <section class="contact-section" id="contact">
-      <div class="container contact-grid-container">
-        <div class="contact-copy reveal-on-scroll reveal-left">
-          <div class="contact-card">
-            <h2>Let's Talk</h2>
-            <p>Need help choosing a course or have questions? Our team is here to help you find the right path.</p>
-            <form class="contact-form">
-              <input type="email" name="email" placeholder="Your email address..." required>
-              <textarea name="message" placeholder="Type your message here..." required></textarea>
-              <button type="submit">Send Message →</button>
-            </form>
-            <div class="contact-success-msg" style="display: none; text-align: center; padding: 20px 0;">
-              <div style="font-size: 48px; color: #7c3aed; margin-bottom: 10px;">✓</div>
-              <h3 style="color: #4d2188; font-size: 20px; font-weight: 700; margin-bottom: 8px;">Message Sent!</h3>
-              <p style="color: #5d4e7a; font-size: 14px; line-height: 1.6;">Thank you. Your message has been sent successfully. We will get back to you shortly.</p>
-            </div>
-          </div>
-        </div>
-        <div class="contact-faq reveal-on-scroll reveal-right">
+      <div class="container">
+        <div class="faq-centered reveal-on-scroll reveal-up">
           <div class="faq-header">
             <h3>Frequently Asked Questions</h3>
             <p>Quick answers to common questions before you reach out.</p>
@@ -428,15 +397,15 @@
         <h3>Quick Links</h3>
         <a href="index.html">Home</a>
         <a href="pages/about.html">About</a>
-        <a href="pages/register.html">Register</a>
+        <a href="pages/login.html?tab=signup">Register</a>
         <a href="index.html#contact">Contact</a>
       </div>
       <div>
         <h3>Programs</h3>
         <a href="pages/professional-development.html">Professional Development</a>
         <a href="pages/msce-igsce.html">MSCE &amp; IGSCE Lessons</a>
-        <a href="pages/register-professional-development.html">Development Registration</a>
-        <a href="pages/register-msce-igsce.html">School Registration</a>
+        <a href="pages/login.html?tab=signup&amp;programme=Professional">Development Registration</a>
+        <a href="pages/login.html?tab=signup&amp;programme=MSCE">School Registration</a>
       </div>
       <div>
         <h3>Connect</h3>
@@ -446,47 +415,20 @@
           <a href="https://api.whatsapp.com/send?phone=265998727733&text=Hello%20NZERU%20Education%20Hub%2C%20I%20would%20like%20to%20make%20an%20inquiry%20about%20your%20online%20courses." target="_blank" rel="noopener" aria-label="WhatsApp"><img src="assets/images/icons/whatsapp.webp" alt=""></a>
           <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/images/icons/linkedin.webp" alt=""></a>
         </div>
-        <p class="footer-note">© 2026 NZERU Education Hub. All rights reserved.</p>
+        <p class="footer-note">&copy; 2026 NZERU Education Hub. All rights reserved.</p>
       </div>
     </div>
     <div class="container footer-admin-row">
-      <a class="footer-admin-link" href="pages/dashboard.html">Admin Login</a>
+      <a class="footer-admin-link" href="pages/portals/admin/dashboard.html">Admin Login</a>
     </div>
   </footer>
 
-  <!-- Chatbot removed -->
-  <script src="js/main.min.js"></script>
-  <script src="js/assistant.min.js"></script>
-  <script>
-    document.querySelectorAll('.faq-question').forEach((button) => {
-      button.addEventListener('click', () => {
-        const item = button.closest('.faq-item');
-        const isOpen = item.classList.contains('active');
-
-        document.querySelectorAll('.faq-item').forEach((faq) => {
-          faq.classList.remove('active');
-          faq.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
-        });
-
-        if (!isOpen) {
-          item.classList.add('active');
-          button.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
-
-    document.querySelectorAll('.course-card').forEach((card) => {
-      const toggle = card.querySelector('.card-toggle');
-      if (!toggle) return;
-
-      toggle.addEventListener('click', () => {
-        const expanded = card.classList.toggle('is-expanded');
-        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        toggle.textContent = expanded ? 'Less info' : 'More info';
-      });
-    });
-
-  </script>
-  
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/shared/firebase-config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>

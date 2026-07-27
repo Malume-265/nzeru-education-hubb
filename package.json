@@ -1,0 +1,29 @@
+{
+  "name": "nzeru-education-hub",
+  "version": "1.0.0",
+  "description": "Online learning platform for Malawi — MSCE, IGSCE, and professional development courses.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "config": "node scripts/generate-config.js",
+    "build": "node scripts/build.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Malume-265/nzeru-education-hubb.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Malume-265/nzeru-education-hubb/issues"
+  },
+  "homepage": "https://github.com/Malume-265/nzeru-education-hubb#readme",
+  "devDependencies": {
+    "terser": "^5.49.0"
+  }
+}

@@ -1,0 +1,35 @@
+
+
+.teacher-portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.pending-teacher-container {
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.pending-teacher-card {
+  background: var(--p-card-bg, #ffffff);
+  border: 1px solid var(--p-border, rgba(0,0,0,0.08));
+  border-radius: 18px;
+  padding: 36px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.pending-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.step-list {
+  text-align: left;
+  margin-top: 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}

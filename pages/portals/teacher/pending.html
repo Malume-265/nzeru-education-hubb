@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NZERU Teacher Portal | Pending Review</title>
+  <meta name="description" content="Your teacher application is currently under review by NZERU Education Hub administrators.">
+  <meta name="robots" content="noindex, nofollow">
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  
+  <link rel="stylesheet" href="../../../css/portal-v2.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    body { opacity: 0; transition: opacity 0.2s; background: var(--p-bg, #f8fafc); }
+    body.portal-ready { opacity: 1; }
+  </style>
+</head>
+<body class="portal-v2-body">
+
+<div class="pending-teacher-container">
+  <div class="pending-teacher-card">
+    <div class="pending-icon"><i data-lucide="clock" style="width:48px;height:48px;color:var(--p-primary,#8a2be2);"></i></div>
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:12px;color:var(--p-text)">Application Pending</h1>
+    <p style="color:var(--p-text-2);margin-bottom:24px;line-height:1.5;font-size:16px;font-weight:500;">
+      Your teacher application is awaiting administrator approval.
+    </p>
+
+    <div style="background:var(--p-card-bg-sub, #f1f5f9);padding:20px;border-radius:12px;margin-bottom:24px;text-align:left;">
+      <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;">Application Status</h3>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span class="p-badge p-badge-pending">Pending Review</span>
+        <span style="font-size:13px;color:var(--p-text-2);" id="applicantEmail">---</span>
+      </div>
+    </div>
+
+    <div style="text-align:left;margin-bottom:24px;">
+      <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;">What happens next?</h3>
+      <ol class="step-list" style="font-size:14px;color:var(--p-text-2)">
+        <li><strong>Application Review:</strong> Our team will review your application.</li>
+        <li><strong>Class Assignment:</strong> Once approved, we'll assign you to classes and subjects.</li>
+        <li><strong>Start Teaching:</strong> You'll then have full access to our teaching portal.</li>
+      </ol>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <a href="../../../index.html" class="p-btn p-btn-secondary" style="text-decoration:none;">← Home</a>
+      <button id="logoutBtn" class="p-btn p-btn-primary">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+
+<script src="../../../js/shared/firebase-config.js"></script>
+<script src="../../../js/shared/account-guard.js"></script>
+<script src="../../../js/shared/utils.js"></script>
+<script src="../../../js/shared/role-manager.js"></script>
+<script src="../../../js/shared/auth.js"></script>
+<script src="../../../js/shared/permissions.js"></script>
+<script src="../../../js/shared/dashboard-router.js"></script>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Guard page: requires teacher role but status !== 'approved' (requireApproved = false)
+    NzeruPermissions.guardPortalPage('teacher', false, (profile) => {
+      const emailEl = document.getElementById('applicantEmail');
+      if (emailEl) emailEl.textContent = profile.email || '';
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await NzeruAuthModule.signOutUser();
+        window.location.href = NzeruRouter.getLoginPath();
+      });
+    });
+    lucide.createIcons();
+  });
+</script>
+</body>
+</html>

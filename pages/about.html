@@ -14,7 +14,7 @@
 <body>
   <header class="site-header compact">
     <nav class="navbar">
-      <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.webp" width="72" height="72" decoding="async" alt="NZERU Education Hub logo"></a>
+      <a class="brand" href="../index.html"><img class="brand-mark" src="../assets/images/Logo.webp" width="44" height="44" decoding="async" alt="NZERU Education Hub logo"></a>
       <div class="search-wrap nav-search-wrap">
         <input id="siteSearch" type="search" placeholder="what do you want to learn?" autocomplete="off">
         <span class="search-icon" aria-hidden="true"><img src="../assets/images/icons/search.webp" alt=""></span>
@@ -35,13 +35,7 @@
             </div>
           </div>
           <a href="../index.html#contact">Contact</a>
-        </div>
-        <div class="register-dropdown">
-          <button type="button" class="register-pill">Register <span class="chevron" aria-hidden="true"></span></button>
-          <div class="register-menu">
-            <a href="register-professional-development.html">Professional Development</a>
-            <a href="register-msce-igsce.html">MSCE / IGSCE</a>
-          </div>
+          <a class="nav-login" href="login.html">Login / Sign Up</a>
         </div>
       </div>
     </nav>
@@ -68,15 +62,15 @@
 
     <section class="container info-grid">
       <article>
-        <h2>🔭 Vision</h2>
+        <h2><i data-lucide="eye" style="width:24px;height:24px;vertical-align:middle;margin-right:6px;"></i> Vision</h2>
         <p>To make quality learning accessible to every student and professional — wherever they are in Malawi and beyond.</p>
       </article>
       <article>
-        <h2>🎯 Mission</h2>
+        <h2><i data-lucide="target" style="width:24px;height:24px;vertical-align:middle;margin-right:6px;"></i> Mission</h2>
         <p>We connect learners with experienced instructors, flexible classes, and practical skills that support real, lasting progress in life and work.</p>
       </article>
       <article>
-        <h2>📌 Objectives</h2>
+        <h2><i data-lucide="pin" style="width:24px;height:24px;vertical-align:middle;margin-right:6px;"></i> Objectives</h2>
         <p>Deliver affordable online lessons, mentorship, and professional development programs with dependable, personalized support for every learner.</p>
       </article>
     </section>
@@ -88,35 +82,6 @@
         <article><span class="icon-inline"><img src="../assets/images/icons/laptop.webp" alt=""></span>Flexible Online Learning</article>
         <article><span class="icon-inline"><img src="../assets/images/icons/money.webp" alt=""></span>Affordable Courses</article>
         <article><span class="icon-inline"><img src="../assets/images/icons/targeting.webp" alt=""></span>Personalized Mentorship</article>
-      </div>
-    </section>
-
-    <section class="stats">
-      <div><strong data-count="850">0</strong><span>Students</span></div>
-      <div><strong data-count="24">0</strong><span>Courses</span></div>
-      <div><strong data-count="36">0</strong><span>Teachers</span></div>
-      <div><strong data-count="12">0</strong><span>Certifications</span></div>
-    </section>
-
-    <section class="container" style="padding: 72px 0;">
-      <span class="section-label">✦ Our Team</span>
-      <h2 class="center" style="font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--purple-text);margin:12px auto 40px;max-width:500px;">The People Behind NZERU</h2>
-      <div class="course-grid three">
-        <article class="course-card">
-          <div class="card-icon"><img src="../assets/images/icons/graduation-hat.webp" alt=""></div>
-          <h3>Teachers</h3>
-          <p>Subject specialists leading engaging, focused online classes across MSCE, IGSCE, and professional programs.</p>
-        </article>
-        <article class="course-card">
-          <div class="card-icon"><img src="../assets/images/icons/targeting.webp" alt=""></div>
-          <h3>Mentors</h3>
-          <p>Experienced guides who help learners stay focused, motivated, and confident throughout their learning journey.</p>
-        </article>
-        <article class="course-card">
-          <div class="card-icon"><img src="../assets/images/icons/folder.webp" alt=""></div>
-          <h3>Administrators</h3>
-          <p>Dedicated support staff coordinating classes, enrollment, scheduling, and learner feedback efficiently.</p>
-        </article>
       </div>
     </section>
   </main>
@@ -134,15 +99,15 @@
         <h3>Quick Links</h3>
         <a href="../index.html">Home</a>
         <a href="about.html">About</a>
-        <a href="register.html">Register</a>
+        <a href="login.html?tab=signup">Register</a>
         <a href="../index.html#contact">Contact</a>
       </div>
       <div>
         <h3>Programs</h3>
         <a href="professional-development.html">Professional Development</a>
         <a href="msce-igsce.html">MSCE &amp; IGSCE Lessons</a>
-        <a href="register-professional-development.html">Development Registration</a>
-        <a href="register-msce-igsce.html">School Registration</a>
+        <a href="login.html?tab=signup&amp;programme=Professional">Development Registration</a>
+        <a href="login.html?tab=signup&amp;programme=MSCE">School Registration</a>
       </div>
       <div>
         <h3>Connect</h3>
@@ -157,7 +122,12 @@
     </div>
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
   <script src="../js/main.min.js"></script>
-  <script src="../js/assistant.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>
